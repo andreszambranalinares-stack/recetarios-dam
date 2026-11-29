@@ -950,6 +950,20 @@ tbody tr:hover { background: var(--chip); }
 <span class="t-com">&lt;!-- Path= se puede omitir solo si va primero --&gt;</span>
 <span class="t-tag">&lt;Label</span> Scale=<span class="t-bind">"{Binding Value, Source={x:Reference slider}}"</span> <span class="t-tag">/&gt;</span></code></pre></figure>
 <p>Si se ponen las dos cosas, <code>Source</code> gana a <code>BindingContext</code>.</p>
+<p>Tamaño de letra que sube o baja con el slider (mismo patrón, otra propiedad destino):</p>
+<figure class="code"><figcaption><span class="file">XAML</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-tag">&lt;Slider</span> x:Name=<span class="t-str">"sliderTamano"</span>
+        Maximum=<span class="t-str">"60"</span>
+        Minimum=<span class="t-str">"10"</span>
+        Value=<span class="t-str">"20"</span> <span class="t-tag">/&gt;</span>
+
+<span class="t-tag">&lt;Label</span> Text=<span class="t-str">"Texto que crece"</span>
+       FontSize=<span class="t-bind">"{Binding Source={x:Reference sliderTamano}, Path=Value}"</span> <span class="t-tag">/&gt;</span>
+
+<span class="t-com">&lt;!-- El valor en texto, redondeado --&gt;</span>
+<span class="t-tag">&lt;Label</span> Text=<span class="t-bind">"{Binding Source={x:Reference sliderTamano}, Path=Value, StringFormat='{0:0} px'}"</span> <span class="t-tag">/&gt;</span></code></pre></figure>
+<div class="table"><table><thead><tr><th>Pieza</th><th>Qué indica</th></tr></thead><tbody><tr><td data-label="Pieza"><code>x:Name="sliderTamano"</code></td><td data-label="Qué indica">Nombre del control origen</td></tr><tr><td data-label="Pieza"><code>Source={x:Reference sliderTamano}</code></td><td data-label="Qué indica">El dato sale de ese control, no del ViewModel (sin <code>BindingContext</code>)</td></tr><tr><td data-label="Pieza"><code>Path=Value</code></td><td data-label="Qué indica">Propiedad del origen que se lee</td></tr><tr><td data-label="Pieza"><code>FontSize=</code> / <code>Rotation=</code> / <code>Scale=</code> / <code>Opacity=</code> / <code>HeightRequest=</code></td><td data-label="Qué indica">Propiedad del destino que cambia</td></tr></tbody></table></div>
+<p>Sirve igual para «un slider que mueve una imagen»: <code>HeightRequest</code>, <code>Rotation</code> u <code>Opacity</code> en un <code>Image</code>. <code>Value</code> y <code>FontSize</code> son <code>double</code>: no hace falta converter. Modo por defecto: OneWay (el slider manda).</p>
+<p class="ojo"><strong>Ojo</strong><code>Maximum</code> antes que <code>Minimum</code>: el máximo por defecto es 1, y la documentación de MAUI avisa de que un <code>Minimum</code> mayor que el máximo lanza excepción. El nombre de <code>x:Name</code> y el de <code>x:Reference</code> deben coincidir letra a letra.</p>
 </article>
 <article class="receta" id="b3--codigo">
 <h2><a href="#b3--codigo">El mismo binding desde C# (<code>SetBinding</code>)</a></h2>
