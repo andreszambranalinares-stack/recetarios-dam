@@ -437,7 +437,7 @@ tbody tr:hover { background: var(--chip); }
 <a class="brand" href="#b1"><!--logo--><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11M12.5 13h5M12.5 16.5h3"/></svg></span><!--/logo-->Recetario .NET MAUI</a><span class="sub">DEINT, práctico lun 30/11 · teórico mar 1/12</span>
 <button type="button" id="theme" aria-label="Cambiar entre modo claro y oscuro"></button>
 </div>
-<nav class="tabs" aria-label="Bloques"><a href="#b1" data-tab="b1"><b>1</b>Proyecto</a><a href="#b2" data-tab="b2"><b>2</b>Layouts y controles</a><a href="#ev" data-tab="ev">Eventos</a><a href="#b3" data-tab="b3"><b>3</b>Data binding</a><a href="#b4" data-tab="b4"><b>4</b>MVVM y listas</a><a href="#b5" data-tab="b5"><b>5</b>Navegación</a><a href="#b6" data-tab="b6"><b>6</b>Estilos</a><a href="#adopta" data-tab="adopta">Adopta (examen)</a><a href="#chuletas" data-tab="chuletas">Chuletas</a><a href="#problemas" data-tab="problemas">Problemas</a></nav>
+<nav class="tabs" aria-label="Bloques"><a href="#b1" data-tab="b1"><b>1</b>Proyecto</a><a href="#b2" data-tab="b2"><b>2</b>Layouts y controles</a><a href="#ev" data-tab="ev">Eventos</a><a href="#b3" data-tab="b3"><b>3</b>Data binding</a><a href="#b4" data-tab="b4"><b>4</b>MVVM y listas</a><a href="#cmd" data-tab="cmd">Comandos</a><a href="#b5" data-tab="b5"><b>5</b>Navegación</a><a href="#b6" data-tab="b6"><b>6</b>Estilos</a><a href="#adopta" data-tab="adopta">Adopta (examen)</a><a href="#chuletas" data-tab="chuletas">Chuletas</a><a href="#problemas" data-tab="problemas">Problemas</a></nav>
 </header>
 <main>
 <section class="tab" id="b1" data-tab="b1" hidden>
@@ -1115,7 +1115,7 @@ tbody tr:hover { background: var(--chip); }
 <p>Model-View-ViewModel separa tres capas:</p>
 <div class="table"><table><thead><tr><th>Capa</th><th>Qué es</th><th>Conoce a</th></tr></thead><tbody><tr><td data-label="Capa"><strong>Model</strong></td><td data-label="Qué es">Los datos puros (<code>Tarea</code>, <code>Categoria</code>, <code>Person</code>)</td><td data-label="Conoce a">Nadie</td></tr><tr><td data-label="Capa"><strong>ViewModel</strong></td><td data-label="Qué es">Prepara los datos para la vista y tiene la lógica (calcular, añadir, borrar). Avisa de los cambios (<code>INotifyPropertyChanged</code>)</td><td data-label="Conoce a">Al Model</td></tr><tr><td data-label="Capa"><strong>View</strong></td><td data-label="Qué es">El XAML. Solo pinta y enlaza con <code>{Binding}</code></td><td data-label="Conoce a">Al ViewModel, por su <code>BindingContext</code></td></tr></tbody></table></div>
 <p>El ViewModel no sabe nada de la vista (no toca <code>Label</code>s ni <code>x:Name</code>). La vista se conecta con <code>BindingContext = viewModel</code>. En ejemplos sencillos puede no haber Model: solo vista + ViewModel.</p>
-<p class="ojo"><strong>Ojo</strong>En clase la lógica va en el ViewModel y los botones con <code>Clicked</code> en el <code>.xaml.cs</code>, que solo llaman a métodos del ViewModel. Ver <a href="#b4--clicked-vm">Clicked con ViewModel</a>.</p>
+<p class="ojo"><strong>Ojo</strong>En clase la lógica va en el ViewModel y los botones con <code>Clicked</code> en el <code>.xaml.cs</code>, que solo llaman a métodos del ViewModel. Ver <a href="#b4--clicked-vm">Clicked con ViewModel</a>. La alternativa del PDF 4, sin código en la vista, son los [comandos (<code>ICommand</code>)](#cmd--que-es).</p>
 </article>
 <article class="receta" id="b4--viewmodel">
 <h2><a href="#b4--viewmodel">ViewModel + vista (como en clase)</a></h2>
@@ -1527,7 +1527,276 @@ builder
 <span class="t-tag">&lt;/ContentPage</span><span class="t-tag">&gt;</span></code></pre></figure>
 <p class="ojo"><strong>Ojo</strong>En el PDF los bindings son <code>{Binding IMC.Altura}</code> porque su ViewModel tiene una propiedad <code>IMC</code> con el modelo dentro. Si tus propiedades están directamente en el ViewModel, es <code>{Binding Altura}</code>.</p>
 </article>
-<nav class="pasar"><a href="#b3">← Data binding</a><a href="#b5">Navegación →</a></nav>
+<nav class="pasar"><a href="#b3">← Data binding</a><a href="#cmd">Comandos →</a></nav>
+</section>
+<section class="tab" id="cmd" data-tab="cmd" hidden>
+<p class="kicker">Bloque 4 · PDF 4 «Comandos»</p><h1>Comandos: botones con `ICommand`</h1>
+<nav class="indice" aria-label="Recetas de este bloque"><a href="#cmd--que-es">Qué es un comando y qué métodos tiene</a><a href="#cmd--montaje">Montaje archivo a archivo (teclado del PDF 4, recortado)</a><a href="#cmd--parametro">Pasar un dato: <code>CommandParameter</code> y <code>Command&lt;T&gt;</code></a><a href="#cmd--canexecute">Deshabilitar el botón: <code>CanExecute</code> y <code>ChangeCanExecute()</code></a><a href="#cmd--lista">Botón con comando dentro de una lista (CollectionView)</a><a href="#cmd--navegar">Comandos y navegación (Adopta con comandos)</a><a href="#cmd--otros">Otros controles con comando</a><a href="#cmd--errores">Errores típicos con comandos</a></nav>
+<article class="receta" id="cmd--que-es">
+<h2><a href="#cmd--que-es">Qué es un comando y qué métodos tiene</a></h2>
+<p>Un comando es la alternativa MVVM al <code>Clicked</code>: en vez de un método en el <code>.xaml.cs</code>, el botón se <strong>enlaza</strong> a una propiedad de tipo <code>ICommand</code> del ViewModel. La vista se queda sin código de botones y la lógica entera vive en el ViewModel.</p>
+<div class="table"><table><thead><tr><th>Con <code>Clicked</code></th><th>Con <code>Command</code></th></tr></thead><tbody><tr><td data-label="Con `Clicked`"><code>&lt;Button Clicked="Borrar_Clicked" /&gt;</code></td><td data-label="Con `Command`"><code>&lt;Button Command="{Binding BorrarCommand}" /&gt;</code></td></tr><tr><td data-label="Con `Clicked`">Método <code>Borrar_Clicked(object sender, EventArgs e)</code> en el <code>.xaml.cs</code></td><td data-label="Con `Command`">Propiedad <code>ICommand BorrarCommand</code> en el ViewModel</td></tr><tr><td data-label="Con `Clicked`">Para deshabilitar el botón: <code>IsEnabled = false</code> a mano</td><td data-label="Con `Command`">El botón se deshabilita solo si <code>CanExecute</code> devuelve <code>false</code></td></tr></tbody></table></div>
+<p>La interfaz <code>ICommand</code> (espacio de nombres <code>System.Windows.Input</code>) tiene <strong>dos métodos y un evento</strong>:</p>
+<div class="table"><table><thead><tr><th>Miembro</th><th>Qué hace</th><th>Quién lo llama</th></tr></thead><tbody><tr><td data-label="Miembro"><code>void Execute(object arg)</code></td><td data-label="Qué hace">Lo que hace el botón</td><td data-label="Quién lo llama">El <code>Button</code>, cada vez que se pulsa, pasándole su <code>CommandParameter</code></td></tr><tr><td data-label="Miembro"><code>bool CanExecute(object arg)</code></td><td data-label="Qué hace">¿Se puede pulsar ahora? Si devuelve <code>false</code>, el botón sale deshabilitado y no llama a <code>Execute</code></td><td data-label="Quién lo llama">El <code>Button</code>, al asignarle el <code>Command</code> y cada vez que salta <code>CanExecuteChanged</code></td></tr><tr><td data-label="Miembro"><code>event EventHandler CanExecuteChanged</code></td><td data-label="Qué hace">Avisa al botón de que vuelva a preguntar <code>CanExecute</code></td><td data-label="Quién lo llama">Lo lanza el comando (con <code>ChangeCanExecute()</code>)</td></tr></tbody></table></div>
+<p>No hace falta escribir una clase que implemente <code>ICommand</code>: MAUI trae dos ya hechas.</p>
+<div class="table"><table><thead><tr><th>Clase</th><th>Constructor</th><th>Para qué</th></tr></thead><tbody><tr><td data-label="Clase"><code>Command</code></td><td data-label="Constructor"><code>new Command(Execute)</code></td><td data-label="Para qué">Botón sin parámetro, siempre activo</td></tr><tr><td data-label="Clase"><code>Command</code></td><td data-label="Constructor"><code>new Command(Execute, CanExecute)</code></td><td data-label="Para qué">Botón sin parámetro que se deshabilita según una condición</td></tr><tr><td data-label="Clase"><code>Command&lt;T&gt;</code></td><td data-label="Constructor"><code>new Command&lt;T&gt;(Execute)</code></td><td data-label="Para qué">Botón que recibe un dato de tipo <code>T</code> (su <code>CommandParameter</code>)</td></tr><tr><td data-label="Clase"><code>Command&lt;T&gt;</code></td><td data-label="Constructor"><code>new Command&lt;T&gt;(Execute, CanExecute)</code></td><td data-label="Para qué">Lo mismo, con condición</td></tr><tr><td data-label="Clase"><code>Command</code> y <code>Command&lt;T&gt;</code></td><td data-label="Constructor"><code>.ChangeCanExecute()</code></td><td data-label="Para qué">Método para que el botón vuelva a preguntar <code>CanExecute</code> (lanza <code>CanExecuteChanged</code>)</td></tr></tbody></table></div>
+<p>Y el <code>Button</code> tiene dos propiedades para enlazarlo:</p>
+<div class="table"><table><thead><tr><th>Propiedad del <code>Button</code></th><th>Tipo</th><th>Qué se pone</th></tr></thead><tbody><tr><td data-label="Propiedad del `Button`"><code>Command</code></td><td data-label="Tipo"><code>ICommand</code></td><td data-label="Qué se pone"><code>{Binding NombreCommand}</code></td></tr><tr><td data-label="Propiedad del `Button`"><code>CommandParameter</code></td><td data-label="Tipo"><code>object</code></td><td data-label="Qué se pone">El dato que llega a <code>Execute</code>: un texto fijo (<code>"1"</code>) o un binding (<code>{Binding .}</code>)</td></tr></tbody></table></div>
+<p class="ojo"><strong>Ojo</strong>Por convención, el nombre de la propiedad termina en <code>Command</code> (<code>AddCharCommand</code>, <code>DeleteCharCommand</code> en el PDF). El <code>{Binding}</code> tiene que escribirse <strong>igual</strong>: si no coincide, no da error, el botón simplemente no hace nada.</p>
+</article>
+<article class="receta" id="cmd--montaje">
+<h2><a href="#cmd--montaje">Montaje archivo a archivo (teclado del PDF 4, recortado)</a></h2>
+<p>Ejemplo: un número que se escribe con botones, un botón ⌫ que borra la última cifra (deshabilitado si no hay nada) y un botón Limpiar. Es el teclado del PDF 4, con Fody en vez de <code>OnPropertyChanged</code> y con nombres en castellano.</p>
+<ul class="items"><li><div><strong>1.</strong> ViewModel: <code>using System.Windows.Input;</code> (ahí está <code>ICommand</code>).</div></li><li><div><strong>2.</strong> ViewModel: una propiedad <code>ICommand</code> <strong>con</strong> <code>{ get; set; }</code> por cada botón.</div></li><li><div><strong>3.</strong> ViewModel: en el <strong>constructor</strong>, crear cada comando con <code>new Command(...)</code> o <code>new Command&lt;T&gt;(...)</code>, diciéndole qué método ejecuta.</div></li><li><div><strong>4.</strong> ViewModel: los métodos con la lógica, como siempre.</div></li><li><div><strong>5.</strong> Vista <code>.xaml</code>: <code>Command="{Binding XxxCommand}"</code> en cada botón (y <code>CommandParameter</code> si lleva dato).</div></li><li><div><strong>6.</strong> Vista <code>.xaml.cs</code>: solo <code>BindingContext = new TecladoViewModel();</code>. No hay métodos <code>_Clicked</code>.</div></li></ul>
+<figure class="code"><figcaption><span class="file">MVVM/ViewModels/TecladoViewModel.cs</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-kw">using</span> System.Windows.Input;        <span class="t-com">// 1. ICommand</span>
+<span class="t-kw">using</span> PropertyChanged;
+
+<span class="t-kw">namespace</span> MiApp.MVVM.ViewModels;
+
+<span class="t-deco">[AddINotifyPropertyChangedInterface]</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> TecladoViewModel
+{
+    <span class="t-kw">public</span> <span class="t-kw">string</span> Numero { <span class="t-kw">get</span>; <span class="t-kw">set</span>; } = <span class="t-str">""</span>;
+
+    <span class="t-com">// 2. Una propiedad por botón</span>
+    <span class="t-kw">public</span> ICommand AnadirCommand { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+    <span class="t-kw">public</span> ICommand BorrarCommand { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+    <span class="t-kw">public</span> ICommand LimpiarCommand { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+
+    <span class="t-kw">public</span> <span class="t-fn">TecladoViewModel</span>()
+    {
+        <span class="t-com">// 3. Crear los comandos: qué método ejecuta cada uno</span>
+        AnadirCommand = <span class="t-kw">new</span> <span class="t-fn">Command</span>&lt;<span class="t-kw">string</span>&gt;(Anadir);            <span class="t-com">// recibe el CommandParameter</span>
+        BorrarCommand = <span class="t-kw">new</span> <span class="t-fn">Command</span>(Borrar, PuedeBorrar);       <span class="t-com">// Execute + CanExecute</span>
+        LimpiarCommand = <span class="t-kw">new</span> <span class="t-fn">Command</span>(Limpiar);                  <span class="t-com">// siempre activo</span>
+    }
+
+    <span class="t-com">// 4. Los métodos, como siempre</span>
+    <span class="t-kw">private</span> <span class="t-kw">void</span> <span class="t-fn">Anadir</span>(<span class="t-kw">string</span> tecla)
+    {
+        Numero += tecla;
+        ((Command)BorrarCommand).<span class="t-fn">ChangeCanExecute</span>();   <span class="t-com">// ⌫ vuelve a preguntar si se puede</span>
+    }
+
+    <span class="t-kw">private</span> <span class="t-kw">void</span> <span class="t-fn">Borrar</span>()
+    {
+        Numero = Numero.<span class="t-fn">Substring</span>(<span class="t-num">0</span>, Numero.Length - <span class="t-num">1</span>);
+        ((Command)BorrarCommand).<span class="t-fn">ChangeCanExecute</span>();
+    }
+
+    <span class="t-kw">private</span> <span class="t-kw">bool</span> <span class="t-fn">PuedeBorrar</span>()
+    {
+        <span class="t-kw">return</span> Numero.Length &gt; <span class="t-num">0</span>;
+    }
+
+    <span class="t-kw">private</span> <span class="t-kw">void</span> <span class="t-fn">Limpiar</span>()
+    {
+        Numero = <span class="t-str">""</span>;
+        ((Command)BorrarCommand).<span class="t-fn">ChangeCanExecute</span>();
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span class="file">MVVM/Views/TecladoView.xaml</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-tag">&lt;ContentPage</span> xmlns=<span class="t-str">"http://schemas.microsoft.com/dotnet/2021/maui"</span>
+             xmlns:x=<span class="t-str">"http://schemas.microsoft.com/winfx/2009/xaml"</span>
+             x:Class=<span class="t-str">"MiApp.MVVM.Views.TecladoView"</span>
+             Title=<span class="t-str">"Teclado"</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;Grid</span> RowDefinitions=<span class="t-str">"Auto,Auto,Auto,Auto"</span> ColumnDefinitions=<span class="t-str">"*,*,*"</span>
+          Padding=<span class="t-str">"20"</span> RowSpacing=<span class="t-str">"10"</span> ColumnSpacing=<span class="t-str">"10"</span><span class="t-tag">&gt;</span>
+        <span class="t-com">&lt;!-- Fila 0: el número y el botón de borrar --&gt;</span>
+        <span class="t-tag">&lt;Label</span> Grid.ColumnSpan=<span class="t-str">"2"</span> Text=<span class="t-bind">"{Binding Numero}"</span> FontSize=<span class="t-str">"32"</span> <span class="t-tag">/&gt;</span>
+        <span class="t-tag">&lt;Button</span> Grid.Column=<span class="t-str">"2"</span> Text=<span class="t-str">"⌫"</span> Command=<span class="t-bind">"{Binding BorrarCommand}"</span> <span class="t-tag">/&gt;</span>
+
+        <span class="t-com">&lt;!-- Filas 1 y 2: el mismo comando, distinto parámetro --&gt;</span>
+        <span class="t-tag">&lt;Button</span> Grid.Row=<span class="t-str">"1"</span> Text=<span class="t-str">"1"</span> Command=<span class="t-bind">"{Binding AnadirCommand}"</span> CommandParameter=<span class="t-str">"1"</span> <span class="t-tag">/&gt;</span>
+        <span class="t-tag">&lt;Button</span> Grid.Row=<span class="t-str">"1"</span> Grid.Column=<span class="t-str">"1"</span> Text=<span class="t-str">"2"</span> Command=<span class="t-bind">"{Binding AnadirCommand}"</span> CommandParameter=<span class="t-str">"2"</span> <span class="t-tag">/&gt;</span>
+        <span class="t-tag">&lt;Button</span> Grid.Row=<span class="t-str">"1"</span> Grid.Column=<span class="t-str">"2"</span> Text=<span class="t-str">"3"</span> Command=<span class="t-bind">"{Binding AnadirCommand}"</span> CommandParameter=<span class="t-str">"3"</span> <span class="t-tag">/&gt;</span>
+        <span class="t-tag">&lt;Button</span> Grid.Row=<span class="t-str">"2"</span> Text=<span class="t-str">"4"</span> Command=<span class="t-bind">"{Binding AnadirCommand}"</span> CommandParameter=<span class="t-str">"4"</span> <span class="t-tag">/&gt;</span>
+        <span class="t-tag">&lt;Button</span> Grid.Row=<span class="t-str">"2"</span> Grid.Column=<span class="t-str">"1"</span> Text=<span class="t-str">"5"</span> Command=<span class="t-bind">"{Binding AnadirCommand}"</span> CommandParameter=<span class="t-str">"5"</span> <span class="t-tag">/&gt;</span>
+        <span class="t-tag">&lt;Button</span> Grid.Row=<span class="t-str">"2"</span> Grid.Column=<span class="t-str">"2"</span> Text=<span class="t-str">"6"</span> Command=<span class="t-bind">"{Binding AnadirCommand}"</span> CommandParameter=<span class="t-str">"6"</span> <span class="t-tag">/&gt;</span>
+
+        <span class="t-com">&lt;!-- Fila 3: comando sin parámetro --&gt;</span>
+        <span class="t-tag">&lt;Button</span> Grid.Row=<span class="t-str">"3"</span> Grid.ColumnSpan=<span class="t-str">"3"</span> Text=<span class="t-str">"Limpiar"</span> Command=<span class="t-bind">"{Binding LimpiarCommand}"</span> <span class="t-tag">/&gt;</span>
+    <span class="t-tag">&lt;/Grid</span><span class="t-tag">&gt;</span>
+<span class="t-tag">&lt;/ContentPage</span><span class="t-tag">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption><span class="file">MVVM/Views/TecladoView.xaml.cs</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-kw">using</span> MiApp.MVVM.ViewModels;
+
+<span class="t-kw">namespace</span> MiApp.MVVM.Views;
+
+<span class="t-kw">public</span> <span class="t-kw">partial</span> <span class="t-kw">class</span> TecladoView : ContentPage
+{
+    <span class="t-kw">public</span> <span class="t-fn">TecladoView</span>()
+    {
+        <span class="t-fn">InitializeComponent</span>();
+        BindingContext = <span class="t-kw">new</span> <span class="t-fn">TecladoViewModel</span>();   <span class="t-com">// lo único: sin métodos de botones</span>
+    }
+}</code></pre></figure>
+<p>El recorrido de una pulsación de «2»:</p>
+<ul class="items"><li><div><strong>1.</strong> El <code>Button</code> llama a <code>AnadirCommand.Execute("2")</code> (su <code>CommandParameter</code>).</div></li><li><div><strong>2.</strong> <code>Command&lt;string&gt;</code> llama a <code>Anadir("2")</code>.</div></li><li><div><strong>3.</strong> <code>Numero</code> cambia y Fody avisa: el <code>Label</code> se repinta.</div></li><li><div><strong>4.</strong> <code>ChangeCanExecute()</code> hace que ⌫ pregunte otra vez a <code>PuedeBorrar()</code>: ahora devuelve <code>true</code> y el botón se habilita.</div></li></ul>
+<p>Las dos formas de escribir el paso 3 son equivalentes:</p>
+<div class="table"><table><thead><tr><th>Con un método aparte (más legible)</th><th>Con una lambda (como en el PDF)</th></tr></thead><tbody><tr><td data-label="Con un método aparte (más legible)"><code>LimpiarCommand = new Command(Limpiar);</code></td><td data-label="Con una lambda (como en el PDF)"><code>LimpiarCommand = new Command(() =&gt; Numero = "");</code></td></tr><tr><td data-label="Con un método aparte (más legible)"><code>AnadirCommand = new Command&lt;string&gt;(Anadir);</code></td><td data-label="Con una lambda (como en el PDF)"><code>AnadirCommand = new Command&lt;string&gt;((tecla) =&gt; Numero += tecla);</code></td></tr><tr><td data-label="Con un método aparte (más legible)"><code>BorrarCommand = new Command(Borrar, PuedeBorrar);</code></td><td data-label="Con una lambda (como en el PDF)"><code>BorrarCommand = new Command(() =&gt; Numero = Numero.Substring(0, Numero.Length - 1), () =&gt; Numero.Length &gt; 0);</code></td></tr></tbody></table></div>
+<p class="ojo"><strong>Ojo</strong>Los comandos se crean en el <strong>constructor del ViewModel</strong>. Si no se crean, la propiedad es <code>null</code> y el botón no hace nada (sin error).</p>
+</article>
+<article class="receta" id="cmd--parametro">
+<h2><a href="#cmd--parametro">Pasar un dato: <code>CommandParameter</code> y <code>Command&lt;T&gt;</code></a></h2>
+<p>Un solo comando sirve para varios botones si cada uno manda un dato distinto (como los números del teclado). Es el equivalente a usar <code>sender</code> con varios botones y un único <code>Clicked</code>.</p>
+<div class="table"><table><thead><tr><th>En el XAML</th><th>Lo que llega a <code>Execute</code></th><th>Comando</th></tr></thead><tbody><tr><td data-label="En el XAML"><code>CommandParameter="1"</code></td><td data-label="Lo que llega a `Execute`">El texto <code>"1"</code> (siempre <code>string</code>)</td><td data-label="Comando"><code>new Command&lt;string&gt;(Anadir)</code> → <code>void Anadir(string tecla)</code></td></tr><tr><td data-label="En el XAML"><code>CommandParameter="{Binding .}"</code></td><td data-label="Lo que llega a `Execute`">El elemento de la fila (en un <code>DataTemplate</code>)</td><td data-label="Comando"><code>new Command&lt;Tarea&gt;(Borrar)</code> → <code>void Borrar(Tarea tarea)</code></td></tr><tr><td data-label="En el XAML"><code>CommandParameter="{Binding Text, Source={x:Reference entryNombre}}"</code></td><td data-label="Lo que llega a `Execute`">Lo escrito en otro control</td><td data-label="Comando"><code>new Command&lt;string&gt;(Saludar)</code></td></tr><tr><td data-label="En el XAML">(sin <code>CommandParameter</code>)</td><td data-label="Lo que llega a `Execute`">Nada</td><td data-label="Comando"><code>new Command(Limpiar)</code> → <code>void Limpiar()</code></td></tr></tbody></table></div>
+<p>Si el dato tiene que ser un número, se recibe como <code>string</code> y se convierte dentro:</p>
+<figure class="code"><figcaption><span class="file">C#</span><button type="button" class="copy">Copiar</button></figcaption><pre><code>SumarCommand = <span class="t-kw">new</span> <span class="t-fn">Command</span>&lt;<span class="t-kw">string</span>&gt;(Sumar);
+
+<span class="t-kw">private</span> <span class="t-kw">void</span> <span class="t-fn">Sumar</span>(<span class="t-kw">string</span> cantidad)
+{
+    Total += <span class="t-kw">int</span>.<span class="t-fn">Parse</span>(cantidad);     <span class="t-com">// CommandParameter="5" llega como "5"</span>
+}</code></pre></figure>
+<p class="ojo"><strong>Ojo</strong>El tipo de <code>Command&lt;T&gt;</code> tiene que coincidir con lo que llega. <code>CommandParameter="5"</code> es un <code>string</code>, no un <code>int</code>: con <code>Command&lt;int&gt;</code> el botón sale habilitado pero al pulsarlo no hace nada, sin dar error. Para números, <code>Command&lt;string&gt;</code> + <code>int.Parse</code>.</p>
+</article>
+<article class="receta" id="cmd--canexecute">
+<h2><a href="#cmd--canexecute">Deshabilitar el botón: <code>CanExecute</code> y <code>ChangeCanExecute()</code></a></h2>
+<p><code>CanExecute</code> es un método que devuelve <code>bool</code>. El botón lo consulta <strong>solo dos veces</strong>: al asignarle el <code>Command</code> y cada vez que el comando lanza <code>CanExecuteChanged</code>. Por eso, cuando cambia el dato del que depende la condición, hay que llamar a <code>ChangeCanExecute()</code>.</p>
+<figure class="code"><figcaption><span class="file">MVVM/ViewModels/ContadorViewModel.cs</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-deco">[AddINotifyPropertyChangedInterface]</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> ContadorViewModel
+{
+    <span class="t-kw">public</span> <span class="t-kw">int</span> Vasos { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+
+    <span class="t-kw">public</span> ICommand SumarCommand { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+    <span class="t-kw">public</span> ICommand RestarCommand { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+
+    <span class="t-kw">public</span> <span class="t-fn">ContadorViewModel</span>()
+    {
+        SumarCommand = <span class="t-kw">new</span> <span class="t-fn">Command</span>(Sumar);
+        RestarCommand = <span class="t-kw">new</span> <span class="t-fn">Command</span>(Restar, PuedeRestar);   <span class="t-com">// −1 deshabilitado en 0</span>
+    }
+
+    <span class="t-kw">private</span> <span class="t-kw">void</span> <span class="t-fn">Sumar</span>()
+    {
+        Vasos++;
+        ((Command)RestarCommand).<span class="t-fn">ChangeCanExecute</span>();       <span class="t-com">// Vasos ha cambiado: que −1 pregunte otra vez</span>
+    }
+
+    <span class="t-kw">private</span> <span class="t-kw">void</span> <span class="t-fn">Restar</span>()
+    {
+        Vasos--;
+        ((Command)RestarCommand).<span class="t-fn">ChangeCanExecute</span>();
+    }
+
+    <span class="t-kw">private</span> <span class="t-kw">bool</span> <span class="t-fn">PuedeRestar</span>()
+    {
+        <span class="t-kw">return</span> Vasos &gt; <span class="t-num">0</span>;
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span class="file">XAML</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-tag">&lt;HorizontalStackLayout</span> Spacing=<span class="t-str">"10"</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;Button</span> Text=<span class="t-str">"−1"</span> Command=<span class="t-bind">"{Binding RestarCommand}"</span> <span class="t-tag">/&gt;</span>
+    <span class="t-tag">&lt;Label</span> Text=<span class="t-bind">"{Binding Vasos}"</span> FontSize=<span class="t-str">"32"</span> VerticalOptions=<span class="t-str">"Center"</span> <span class="t-tag">/&gt;</span>
+    <span class="t-tag">&lt;Button</span> Text=<span class="t-str">"+1"</span> Command=<span class="t-bind">"{Binding SumarCommand}"</span> <span class="t-tag">/&gt;</span>
+<span class="t-tag">&lt;/HorizontalStackLayout</span><span class="t-tag">&gt;</span></code></pre></figure>
+<div class="table"><table><thead><tr><th>Paso</th><th><code>Vasos</code></th><th><code>PuedeRestar()</code></th><th>Botón −1</th></tr></thead><tbody><tr><td data-label="Paso">Al arrancar</td><td data-label="`Vasos`">0</td><td data-label="`PuedeRestar()`"><code>false</code></td><td data-label="Botón −1">Deshabilitado</td></tr><tr><td data-label="Paso">Pulsar +1</td><td data-label="`Vasos`">1</td><td data-label="`PuedeRestar()`"><code>true</code> (tras <code>ChangeCanExecute</code>)</td><td data-label="Botón −1">Habilitado</td></tr><tr><td data-label="Paso">Pulsar −1</td><td data-label="`Vasos`">0</td><td data-label="`PuedeRestar()`"><code>false</code> (tras <code>ChangeCanExecute</code>)</td><td data-label="Botón −1">Deshabilitado</td></tr></tbody></table></div>
+<p class="ojo"><strong>Ojo</strong>Fody avisa a los <code>Label</code>, <strong>no</strong> a los comandos. Si se olvida <code>ChangeCanExecute()</code>, el botón se queda como estaba al arrancar aunque el dato cambie.</p>
+<p class="ojo"><strong>Ojo</strong><code>ChangeCanExecute()</code> es de la clase <code>Command</code>, no de la interfaz <code>ICommand</code>: por eso el cast <code>((Command)RestarCommand)</code>. Otra opción es declarar la propiedad directamente como <code>public Command RestarCommand { get; set; }</code> y escribir <code>RestarCommand.ChangeCanExecute();</code>.</p>
+<p class="ojo"><strong>Ojo</strong>Con <code>Command</code> no se pone <code>IsEnabled</code> en el botón: lo controla <code>CanExecute</code>.</p>
+</article>
+<article class="receta" id="cmd--lista">
+<h2><a href="#cmd--lista">Botón con comando dentro de una lista (CollectionView)</a></h2>
+<p>Dentro de un <code>DataTemplate</code>, <code>{Binding}</code> apunta al <strong>elemento de la fila</strong>, no al ViewModel (ver <a href="#b4--binding-punto">Binding dentro de la plantilla</a>). <code>{Binding BorrarCommand}</code> buscaría <code>BorrarCommand</code> en la <code>Tarea</code> y no lo encontraría. Hay que salir de la fila hasta el <code>BindingContext</code> de la página con <code>x:Reference</code>.</p>
+<figure class="code"><figcaption><span class="file">MVVM/ViewModels/TareasViewModel.cs</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-deco">[AddINotifyPropertyChangedInterface]</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> TareasViewModel
+{
+    <span class="t-kw">public</span> ObservableCollection&lt;Tarea&gt; Tareas { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+    <span class="t-kw">public</span> ICommand BorrarCommand { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+
+    <span class="t-kw">public</span> <span class="t-fn">TareasViewModel</span>()
+    {
+        Tareas = <span class="t-kw">new</span> ObservableCollection&lt;Tarea&gt;
+        {
+            <span class="t-kw">new</span> Tarea { Nombre = <span class="t-str">"Estudiar MAUI"</span> },
+            <span class="t-kw">new</span> Tarea { Nombre = <span class="t-str">"Hacer la compra"</span> }
+        };
+        BorrarCommand = <span class="t-kw">new</span> <span class="t-fn">Command</span>&lt;Tarea&gt;(Borrar);   <span class="t-com">// recibe la tarea de la fila</span>
+    }
+
+    <span class="t-kw">private</span> <span class="t-kw">void</span> <span class="t-fn">Borrar</span>(Tarea tarea)
+    {
+        Tareas.<span class="t-fn">Remove</span>(tarea);                          <span class="t-com">// ObservableCollection: la fila desaparece</span>
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span class="file">MVVM/Views/TareasView.xaml</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-tag">&lt;ContentPage</span> ...
+             x:Name=<span class="t-str">"pagina"</span><span class="t-tag">&gt;</span>                          <span class="t-com">&lt;!-- 1. nombre a la página --&gt;</span>
+    <span class="t-tag">&lt;CollectionView</span> ItemsSource=<span class="t-bind">"{Binding Tareas}"</span><span class="t-tag">&gt;</span>
+        <span class="t-tag">&lt;CollectionView.ItemTemplate</span><span class="t-tag">&gt;</span>
+            <span class="t-tag">&lt;DataTemplate</span><span class="t-tag">&gt;</span>
+                <span class="t-tag">&lt;HorizontalStackLayout</span> Spacing=<span class="t-str">"10"</span><span class="t-tag">&gt;</span>
+                    <span class="t-tag">&lt;Label</span> Text=<span class="t-bind">"{Binding Nombre}"</span> VerticalOptions=<span class="t-str">"Center"</span> <span class="t-tag">/&gt;</span>
+                    <span class="t-com">&lt;!-- 2. el comando, del ViewModel de la página; 3. el parámetro, la tarea de la fila --&gt;</span>
+                    <span class="t-tag">&lt;Button</span> Text=<span class="t-str">"Borrar"</span>
+                            Command=<span class="t-bind">"{Binding Source={x:Reference pagina}, Path=BindingContext.BorrarCommand}"</span>
+                            CommandParameter=<span class="t-bind">"{Binding .}"</span> <span class="t-tag">/&gt;</span>
+                <span class="t-tag">&lt;/HorizontalStackLayout</span><span class="t-tag">&gt;</span>
+            <span class="t-tag">&lt;/DataTemplate</span><span class="t-tag">&gt;</span>
+        <span class="t-tag">&lt;/CollectionView.ItemTemplate</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;/CollectionView</span><span class="t-tag">&gt;</span>
+<span class="t-tag">&lt;/ContentPage</span><span class="t-tag">&gt;</span></code></pre></figure>
+<div class="table"><table><thead><tr><th>Binding</th><th>Desde dónde busca</th><th>Encuentra</th></tr></thead><tbody><tr><td data-label="Binding"><code>{Binding Nombre}</code></td><td data-label="Desde dónde busca">La fila</td><td data-label="Encuentra"><code>tarea.Nombre</code></td></tr><tr><td data-label="Binding"><code>{Binding .}</code></td><td data-label="Desde dónde busca">La fila</td><td data-label="Encuentra">La <code>Tarea</code> entera → llega a <code>Borrar(Tarea tarea)</code></td></tr><tr><td data-label="Binding"><code>{Binding Source={x:Reference pagina}, Path=BindingContext.BorrarCommand}</code></td><td data-label="Desde dónde busca">La página</td><td data-label="Encuentra"><code>viewModel.BorrarCommand</code></td></tr></tbody></table></div>
+<p class="ojo"><strong>Ojo</strong>Comparado con la versión con <code>Clicked</code> (<a href="#b4--binding-punto">Binding dentro de la plantilla</a>): allí la tarea se saca con <code>(Tarea)((Button)sender).BindingContext</code>; aquí llega sola por <code>CommandParameter="{Binding .}"</code>.</p>
+</article>
+<article class="receta" id="cmd--navegar">
+<h2><a href="#cmd--navegar">Comandos y navegación (Adopta con comandos)</a></h2>
+<p>Navegar (<code>Navigation.PushAsync</code> / <code>PopAsync</code>) y mostrar alertas (<code>DisplayAlertAsync</code>) son cosas de la <strong>página</strong>: el ViewModel no las tiene. Reparto cuando un botón cambia datos y además navega:</p>
+<ul class="items"><li><div><strong>Datos</strong> (adoptar, vender, prestar): en el comando del ViewModel.</div></li><li><div><strong>Navegación</strong>: en un <code>Clicked</code> del <code>.xaml.cs</code> del mismo botón. Un <code>Button</code> puede tener <code>Command</code> y <code>Clicked</code> a la vez: primero se ejecuta el comando y después el <code>Clicked</code>.</div></li></ul>
+<figure class="code"><figcaption><span class="file">MVVM/ViewModels/MascotasViewModel.cs</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-deco">[AddINotifyPropertyChangedInterface]</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> MascotasViewModel
+{
+    <span class="t-kw">public</span> ObservableCollection&lt;Mascota&gt; Mascotas { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+    <span class="t-kw">public</span> Mascota MascotaSeleccionada { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+    <span class="t-kw">public</span> ICommand AdoptarCommand { <span class="t-kw">get</span>; <span class="t-kw">set</span>; }
+
+    <span class="t-kw">public</span> <span class="t-fn">MascotasViewModel</span>()
+    {
+        Mascotas = <span class="t-kw">new</span> ObservableCollection&lt;Mascota&gt; { /* … */ };
+        AdoptarCommand = <span class="t-kw">new</span> <span class="t-fn">Command</span>(Adoptar);
+    }
+
+    <span class="t-kw">private</span> <span class="t-kw">void</span> <span class="t-fn">Adoptar</span>()
+    {
+        MascotaSeleccionada.Adoptado = <span class="t-kw">true</span>;   <span class="t-com">// los datos, aquí</span>
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span class="file">MVVM/Views/DetalleView.xaml (botón)</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-tag">&lt;Button</span> Text=<span class="t-str">"Adoptar"</span>
+        Command=<span class="t-bind">"{Binding AdoptarCommand}"</span>
+        Clicked=<span class="t-str">"Adoptar_Clicked"</span> <span class="t-tag">/&gt;</span></code></pre></figure>
+<figure class="code"><figcaption><span class="file">MVVM/Views/DetalleView.xaml.cs</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-kw">public</span> <span class="t-kw">partial</span> <span class="t-kw">class</span> DetalleView : ContentPage
+{
+    <span class="t-kw">private</span> MascotasViewModel viewModel;
+
+    <span class="t-kw">public</span> <span class="t-fn">DetalleView</span>(MascotasViewModel viewModel)
+    {
+        <span class="t-fn">InitializeComponent</span>();
+        <span class="t-kw">this</span>.viewModel = viewModel;
+        BindingContext = viewModel;
+    }
+
+    <span class="t-com">// Se ejecuta después de AdoptarCommand: solo lo que es de la página</span>
+    <span class="t-kw">private</span> <span class="t-kw">async</span> <span class="t-kw">void</span> <span class="t-fn">Adoptar_Clicked</span>(<span class="t-kw">object</span> sender, EventArgs e)
+    {
+        <span class="t-kw">await</span> Navigation.<span class="t-fn">PopAsync</span>();
+        viewModel.MascotaSeleccionada = <span class="t-kw">null</span>;   <span class="t-com">// para poder volver a tocar la misma</span>
+    }
+}</code></pre></figure>
+<p>Botones que <strong>solo</strong> cambian datos (sumar, borrar, limpiar, marcar) van enteros con <code>Command</code>. Botones que <strong>solo</strong> navegan (Volver) pueden quedarse con <code>Clicked</code>.</p>
+</article>
+<article class="receta" id="cmd--otros">
+<h2><a href="#cmd--otros">Otros controles con comando</a></h2>
+<p>El PDF lo avisa: «muchos otros controles también definen propiedades <code>Command</code> y <code>CommandParameter</code>». Los más habituales:</p>
+<div class="table"><table><thead><tr><th>Control</th><th>Propiedad del comando</th><th>Su parámetro</th><th>Cuándo se ejecuta</th></tr></thead><tbody><tr><td data-label="Control"><code>Button</code></td><td data-label="Propiedad del comando"><code>Command</code></td><td data-label="Su parámetro"><code>CommandParameter</code></td><td data-label="Cuándo se ejecuta">Al pulsarlo</td></tr><tr><td data-label="Control"><code>ImageButton</code></td><td data-label="Propiedad del comando"><code>Command</code></td><td data-label="Su parámetro"><code>CommandParameter</code></td><td data-label="Cuándo se ejecuta">Al pulsarlo</td></tr><tr><td data-label="Control"><code>SearchBar</code></td><td data-label="Propiedad del comando"><code>SearchCommand</code></td><td data-label="Su parámetro"><code>SearchCommandParameter</code></td><td data-label="Cuándo se ejecuta">Al pulsar buscar en el teclado</td></tr><tr><td data-label="Control"><code>CollectionView</code></td><td data-label="Propiedad del comando"><code>SelectionChangedCommand</code></td><td data-label="Su parámetro"><code>SelectionChangedCommandParameter</code></td><td data-label="Cuándo se ejecuta">Al cambiar el elemento seleccionado</td></tr><tr><td data-label="Control"><code>TapGestureRecognizer</code></td><td data-label="Propiedad del comando"><code>Command</code></td><td data-label="Su parámetro"><code>CommandParameter</code></td><td data-label="Cuándo se ejecuta">Al tocar el control que lo contiene (un <code>Label</code>, un <code>Border</code>…)</td></tr></tbody></table></div>
+<p>Ejemplo: un <code>Border</code> (o una tarjeta entera) que se puede tocar:</p>
+<figure class="code"><figcaption><span class="file">XAML</span><button type="button" class="copy">Copiar</button></figcaption><pre><code><span class="t-tag">&lt;Border</span> Padding=<span class="t-str">"10"</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;Border.GestureRecognizers</span><span class="t-tag">&gt;</span>
+        <span class="t-tag">&lt;TapGestureRecognizer</span> Command=<span class="t-bind">"{Binding SumarCommand}"</span> <span class="t-tag">/&gt;</span>
+    <span class="t-tag">&lt;/Border.GestureRecognizers</span><span class="t-tag">&gt;</span>
+    <span class="t-tag">&lt;Label</span> Text=<span class="t-str">"Toca para sumar un vaso"</span> <span class="t-tag">/&gt;</span>
+<span class="t-tag">&lt;/Border</span><span class="t-tag">&gt;</span></code></pre></figure>
+</article>
+<article class="receta" id="cmd--errores">
+<h2><a href="#cmd--errores">Errores típicos con comandos</a></h2>
+<div class="table"><table><thead><tr><th>Síntoma</th><th>Causa</th></tr></thead><tbody><tr><td data-label="Síntoma">«<code>ICommand</code> no se encontró»</td><td data-label="Causa">Falta <code>using System.Windows.Input;</code> en el ViewModel</td></tr><tr><td data-label="Síntoma">El botón no hace nada y no da error</td><td data-label="Causa">El nombre del <code>{Binding}</code> no coincide con la propiedad, o el comando no se creó en el constructor (es <code>null</code>), o falta <code>BindingContext</code></td></tr><tr><td data-label="Síntoma">El botón no hace nada dentro de una lista</td><td data-label="Causa"><code>{Binding XxxCommand}</code> dentro del <code>DataTemplate</code> busca en el elemento de la fila: usar <code>Source={x:Reference pagina}, Path=BindingContext.XxxCommand</code></td></tr><tr><td data-label="Síntoma">El botón no se habilita/deshabilita al cambiar el dato</td><td data-label="Causa">Falta <code>((Command)XxxCommand).ChangeCanExecute();</code> después de cambiar el dato</td></tr><tr><td data-label="Síntoma">«<code>ICommand</code> no contiene una definición para <code>ChangeCanExecute</code>»</td><td data-label="Causa">Se llamó a <code>ChangeCanExecute()</code> sobre la interfaz: hace falta el cast <code>((Command)XxxCommand)</code></td></tr><tr><td data-label="Síntoma">El botón con parámetro numérico está habilitado pero no hace nada</td><td data-label="Causa"><code>Command&lt;int&gt;</code> con <code>CommandParameter="5"</code>: el parámetro es <code>string</code>; usar <code>Command&lt;string&gt;</code> e <code>int.Parse</code></td></tr><tr><td data-label="Síntoma">«No se encuentra el método Xxx» al crear el comando</td><td data-label="Causa">El método de <code>new Command(Metodo)</code> no puede tener parámetros; el de <code>new Command&lt;T&gt;(Metodo)</code> tiene que tener exactamente uno de tipo <code>T</code>; el de <code>CanExecute</code> devuelve <code>bool</code></td></tr><tr><td data-label="Síntoma"><code>Navigation</code> no existe en el ViewModel</td><td data-label="Causa">Navegar es de la página: hacerlo en un <code>Clicked</code> del <code>.xaml.cs</code> (<a href="#cmd--navegar">Comandos y navegación</a>)</td></tr></tbody></table></div>
+</article>
+<nav class="pasar"><a href="#b4">← MVVM y listas</a><a href="#b5">Navegación →</a></nav>
 </section>
 <section class="tab" id="b5" data-tab="b5" hidden>
 <p class="kicker">Bloque 5</p><h1>Navegación entre páginas</h1>
@@ -1683,7 +1952,7 @@ Navigation.<span class="t-fn">RemovePage</span>(pagina);
 });</code></pre></figure>
 <p>Eventos de la <code>NavigationPage</code>: <code>Pushed</code>, <code>Popped</code> y <code>PoppedToRoot</code>. Propiedades de solo lectura: <code>CurrentPage</code> y <code>RootPage</code>.</p>
 </article>
-<nav class="pasar"><a href="#b4">← MVVM y listas</a><a href="#b6">Estilos →</a></nav>
+<nav class="pasar"><a href="#cmd">← Comandos</a><a href="#b6">Estilos →</a></nav>
 </section>
 <section class="tab" id="b6" data-tab="b6" hidden>
 <p class="kicker">Bloque 6</p><h1>Estilos y recursos</h1>
@@ -2318,7 +2587,7 @@ Application.Current!.Resources.MergedDictionaries.<span class="t-fn">Add</span>(
 </article>
 <article class="receta" id="chuletas--teoria">
 <h2><a href="#chuletas--teoria">Teoría para el examen teórico</a></h2>
-<ul class="items"><li><div><strong>¿Qué es .NET MAUI?</strong> .NET Multi-platform App UI: framework multiplataforma de código abierto para crear apps nativas móviles y de escritorio (Android, iOS, macOS y Windows) con C# y XAML, desde una sola base de código. Es la evolución de Xamarin.Forms, con los controles reescritos para mejorar rendimiento y extensibilidad.</div></li><li><div><strong>¿Cómo funciona?</strong> Unifica las API de cada plataforma en una sola. Por debajo usa .NET para Android, .NET para iOS, .NET para macOS y WinUI 3 (Windows). Todos comparten la BCL (biblioteca de clases base). El runtime es <strong>Mono</strong> en Android, iOS y macOS, y <strong>CoreCLR</strong> en Windows. Tu código usa la API de MAUI, que llama a las API nativas; si hace falta, tu código puede llamar a las nativas directamente.</div></li><li><div><strong>Compilación.</strong> Android: C# → IL → <strong>JIT</strong> al arrancar. iOS: <strong>AOT</strong> completo a código ARM nativo. macOS: <strong>Mac Catalyst</strong>. Windows: <strong>WinUI 3</strong>. Para compilar iOS y macOS hace falta un Mac.</div></li><li><div><strong>Qué aporta MAUI.</strong> Controles, motor de layouts, varios tipos de página (navegación, cajones/flyout, pestañas), data binding, handlers personalizables, API para el hardware (GPS, acelerómetro, batería, red), gráficos multiplataforma, proyecto único y recarga activa.</div></li><li><div><strong>Proyecto único.</strong> Un solo proyecto para todas las plataformas: selección del destino de depuración simplificada, recursos compartidos, un único manifiesto (título, id, versión), un único punto de entrada multiplataforma y acceso a lo específico de cada plataforma en <code>Platforms/</code>.</div></li><li><div><strong>Recarga activa (Hot Reload).</strong> De .NET (código C#) y de XAML: ves los cambios con la app en marcha sin recompilar y sin perder el estado de navegación ni los datos.</div></li><li><div><strong>Data binding.</strong> Vincula dos propiedades (destino y origen) para que los cambios se propaguen solos y sobren los manejadores de eventos. El destino debe ser una propiedad enlazable de un <code>BindableObject</code>. Se define con <code>BindingContext</code> + <code>SetBinding</code> / <code>{Binding}</code>.</div></li><li><div><strong>INotifyPropertyChanged.</strong> Interfaz con un único evento, <code>PropertyChanged</code>, que el ViewModel lanza al cambiar una propiedad para que el binding actualice la vista.</div></li><li><div><strong>Estilos.</strong> <code>Style</code> agrupa <code>Setter</code>s (<code>Property</code> + <code>Value</code>) para un <code>TargetType</code>. Explícito (<code>x:Key</code>) o implícito (sin clave). Ámbito: control, página o aplicación. Herencia con <code>BasedOn</code>, cambios en ejecución con <code>DynamicResource</code>, varios a la vez con <code>StyleClass</code>.</div></li></ul>
+<ul class="items"><li><div><strong>¿Qué es .NET MAUI?</strong> .NET Multi-platform App UI: framework multiplataforma de código abierto para crear apps nativas móviles y de escritorio (Android, iOS, macOS y Windows) con C# y XAML, desde una sola base de código. Es la evolución de Xamarin.Forms, con los controles reescritos para mejorar rendimiento y extensibilidad.</div></li><li><div><strong>¿Cómo funciona?</strong> Unifica las API de cada plataforma en una sola. Por debajo usa .NET para Android, .NET para iOS, .NET para macOS y WinUI 3 (Windows). Todos comparten la BCL (biblioteca de clases base). El runtime es <strong>Mono</strong> en Android, iOS y macOS, y <strong>CoreCLR</strong> en Windows. Tu código usa la API de MAUI, que llama a las API nativas; si hace falta, tu código puede llamar a las nativas directamente.</div></li><li><div><strong>Compilación.</strong> Android: C# → IL → <strong>JIT</strong> al arrancar. iOS: <strong>AOT</strong> completo a código ARM nativo. macOS: <strong>Mac Catalyst</strong>. Windows: <strong>WinUI 3</strong>. Para compilar iOS y macOS hace falta un Mac.</div></li><li><div><strong>Qué aporta MAUI.</strong> Controles, motor de layouts, varios tipos de página (navegación, cajones/flyout, pestañas), data binding, handlers personalizables, API para el hardware (GPS, acelerómetro, batería, red), gráficos multiplataforma, proyecto único y recarga activa.</div></li><li><div><strong>Proyecto único.</strong> Un solo proyecto para todas las plataformas: selección del destino de depuración simplificada, recursos compartidos, un único manifiesto (título, id, versión), un único punto de entrada multiplataforma y acceso a lo específico de cada plataforma en <code>Platforms/</code>.</div></li><li><div><strong>Recarga activa (Hot Reload).</strong> De .NET (código C#) y de XAML: ves los cambios con la app en marcha sin recompilar y sin perder el estado de navegación ni los datos.</div></li><li><div><strong>Data binding.</strong> Vincula dos propiedades (destino y origen) para que los cambios se propaguen solos y sobren los manejadores de eventos. El destino debe ser una propiedad enlazable de un <code>BindableObject</code>. Se define con <code>BindingContext</code> + <code>SetBinding</code> / <code>{Binding}</code>.</div></li><li><div><strong>INotifyPropertyChanged.</strong> Interfaz con un único evento, <code>PropertyChanged</code>, que el ViewModel lanza al cambiar una propiedad para que el binding actualice la vista.</div></li><li><div>**Comandos (<code>ICommand</code>).** Alternativa MVVM al <code>Clicked</code>: el <code>Button</code> enlaza su propiedad <code>Command</code> (tipo <code>ICommand</code>) a una propiedad del ViewModel y le pasa <code>CommandParameter</code> (tipo <code>object</code>). <code>ICommand</code> (en <code>System.Windows.Input</code>) tiene dos métodos y un evento: <code>Execute(object)</code>, <code>CanExecute(object)</code> y <code>CanExecuteChanged</code>. Si <code>CanExecute</code> devuelve <code>false</code>, el botón se deshabilita. MAUI la implementa con <code>Command</code> y <code>Command&lt;T&gt;</code>, que tienen <code>ChangeCanExecute()</code> para lanzar <code>CanExecuteChanged</code>. Receta: <a href="#cmd--que-es">Comandos</a>.</div></li><li><div><strong>Estilos.</strong> <code>Style</code> agrupa <code>Setter</code>s (<code>Property</code> + <code>Value</code>) para un <code>TargetType</code>. Explícito (<code>x:Key</code>) o implícito (sin clave). Ámbito: control, página o aplicación. Herencia con <code>BasedOn</code>, cambios en ejecución con <code>DynamicResource</code>, varios a la vez con <code>StyleClass</code>.</div></li></ul>
 </article>
 <article class="receta" id="chuletas--errores">
 <h2><a href="#chuletas--errores">Errores típicos y su causa</a></h2>
@@ -2331,7 +2600,7 @@ Application.Current!.Resources.MergedDictionaries.<span class="t-fn">Add</span>(
 <nav class="indice" aria-label="Recetas de este bloque"><a href="#problemas--checklist">Lo que tienes que saber hacer antes del lunes 30</a><a href="#problemas--practicas">Prácticas del Moodle</a><a href="#problemas--cortos">Ejercicios cortos (15–20 min cada uno)</a></nav>
 <article class="receta" id="problemas--checklist">
 <h2><a href="#problemas--checklist">Lo que tienes que saber hacer antes del lunes 30</a></h2>
-<ul class="items"><li><div>Crear un proyecto y montar una pantalla con <code>Grid</code> (filas y columnas).<span class="ver">Receta: <a href="#b2--grid">Grid</a></span></div></li><li><div>Manejar un <code>Clicked</code> desde el <code>.xaml.cs</code> y cambiar un <code>Label</code>.<span class="ver">Receta: <a href="#ev--clicked">Eventos Clicked paso a paso</a></span></div></li><li><div>Poner el <code>BindingContext</code> de la página y enlazar un <code>Entry</code> en los dos sentidos.<span class="ver">Receta: <a href="#b3--objeto">Enlazar a un objeto</a></span></div></li><li><div>ViewModel con propiedades que avisan (Fody u <code>OnPropertyChanged</code>) y un botón con <code>Clicked</code> que lo modifica.<span class="ver">Receta: <a href="#b3--fody">Fody</a> y <a href="#b4--clicked-vm">Clicked que llama al ViewModel</a></span></div></li><li><div>Lista con <code>ObservableCollection</code> en <code>CollectionView</code> y en <code>BindableLayout</code>, sabiendo a qué apunta <code>{Binding}</code> dentro del <code>DataTemplate</code>.<span class="ver">Receta: <a href="#b4--collectionview">CollectionView</a>, <a href="#b4--bindable">BindableLayout</a> y <a href="#b4--binding-punto">Binding dentro de la plantilla</a></span></div></li><li><div>Navegar a otra página pasándole un dato.<span class="ver">Receta: <a href="#b5--datos-constructor">Pasar datos por el constructor</a></span></div></li><li><div>Hacer entero el ejercicio <strong>Adopta una mascota</strong> (lista, detalle, <code>DisplayAlertAsync</code> y converter) sin mirar.<span class="ver">Receta: <a href="#adopta--mapa">Adopta pieza a pieza</a></span></div></li><li><div>Estilo global en <code>App.xaml</code> y una clase de estilo.<span class="ver">Receta: <a href="#b6--global">Estilos globales</a> y <a href="#b6--styleclass">StyleClass</a></span></div></li><li><div>Un <code>Dictionary1.xaml</code> propio con colores y un estilo, importado en <code>App.xaml</code>, y un botón que cambie entre tema claro y oscuro.<span class="ver">Receta: <a href="#b6--importar">Importar diccionarios</a>, <a href="#b6--tema-diccionarios">Dos diccionarios</a></span></div></li></ul>
+<ul class="items"><li><div>Crear un proyecto y montar una pantalla con <code>Grid</code> (filas y columnas).<span class="ver">Receta: <a href="#b2--grid">Grid</a></span></div></li><li><div>Manejar un <code>Clicked</code> desde el <code>.xaml.cs</code> y cambiar un <code>Label</code>.<span class="ver">Receta: <a href="#ev--clicked">Eventos Clicked paso a paso</a></span></div></li><li><div>Poner el <code>BindingContext</code> de la página y enlazar un <code>Entry</code> en los dos sentidos.<span class="ver">Receta: <a href="#b3--objeto">Enlazar a un objeto</a></span></div></li><li><div>ViewModel con propiedades que avisan (Fody u <code>OnPropertyChanged</code>) y un botón con <code>Clicked</code> que lo modifica.<span class="ver">Receta: <a href="#b3--fody">Fody</a> y <a href="#b4--clicked-vm">Clicked que llama al ViewModel</a></span></div></li><li><div>El mismo botón con <code>Command</code> en el ViewModel en vez de <code>Clicked</code>, con un <code>CanExecute</code> que lo deshabilite.<span class="ver">Receta: <a href="#cmd--montaje">Montaje de un comando</a> y <a href="#cmd--canexecute">CanExecute</a></span></div></li><li><div>Lista con <code>ObservableCollection</code> en <code>CollectionView</code> y en <code>BindableLayout</code>, sabiendo a qué apunta <code>{Binding}</code> dentro del <code>DataTemplate</code>.<span class="ver">Receta: <a href="#b4--collectionview">CollectionView</a>, <a href="#b4--bindable">BindableLayout</a> y <a href="#b4--binding-punto">Binding dentro de la plantilla</a></span></div></li><li><div>Navegar a otra página pasándole un dato.<span class="ver">Receta: <a href="#b5--datos-constructor">Pasar datos por el constructor</a></span></div></li><li><div>Hacer entero el ejercicio <strong>Adopta una mascota</strong> (lista, detalle, <code>DisplayAlertAsync</code> y converter) sin mirar.<span class="ver">Receta: <a href="#adopta--mapa">Adopta pieza a pieza</a></span></div></li><li><div>Estilo global en <code>App.xaml</code> y una clase de estilo.<span class="ver">Receta: <a href="#b6--global">Estilos globales</a> y <a href="#b6--styleclass">StyleClass</a></span></div></li><li><div>Un <code>Dictionary1.xaml</code> propio con colores y un estilo, importado en <code>App.xaml</code>, y un botón que cambie entre tema claro y oscuro.<span class="ver">Receta: <a href="#b6--importar">Importar diccionarios</a>, <a href="#b6--tema-diccionarios">Dos diccionarios</a></span></div></li></ul>
 </article>
 <article class="receta" id="problemas--practicas">
 <h2><a href="#problemas--practicas">Prácticas del Moodle</a></h2>
@@ -2346,7 +2615,7 @@ Application.Current!.Resources.MergedDictionaries.<span class="t-fn">Add</span>(
 </main>
 <script>
 // Pestañas: #b2 abre el bloque 2; #b2--pipe-propio abre el bloque 2 y baja a esa receta
-const tabsIds = ["b1","b2","ev","b3","b4","b5","b6","adopta","chuletas","problemas"];
+const tabsIds = ["b1","b2","ev","b3","b4","cmd","b5","b6","adopta","chuletas","problemas"];
 function mostrar(destinoHash) {
   const hash = destinoHash ?? decodeURIComponent(location.hash.slice(1));
   let id = hash.split('--')[0];
