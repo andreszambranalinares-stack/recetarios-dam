@@ -437,7 +437,7 @@ tbody tr:hover { background: var(--chip); }
 <a class="brand" href="#b1"><!--logo--><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11M12.5 13h5M12.5 16.5h3"/></svg></span><!--/logo-->Recetario .NET MAUI</a><span class="sub">DEINT, práctico lun 30/11 · teórico mar 1/12</span>
 <button type="button" id="theme" aria-label="Cambiar entre modo claro y oscuro"></button>
 </div>
-<nav class="tabs" aria-label="Bloques"><a href="#b1" data-tab="b1"><b>1</b>Proyecto</a><a href="#b2" data-tab="b2"><b>2</b>Layouts y controles</a><a href="#ev" data-tab="ev">Eventos</a><a href="#b3" data-tab="b3"><b>3</b>Data binding</a><a href="#b4" data-tab="b4"><b>4</b>MVVM y listas</a><a href="#cmd" data-tab="cmd">Comandos</a><a href="#b5" data-tab="b5"><b>5</b>Navegación</a><a href="#b6" data-tab="b6"><b>6</b>Estilos</a><a href="#adopta" data-tab="adopta">Adopta (examen)</a><a href="#chuletas" data-tab="chuletas">Chuletas</a><a href="#problemas" data-tab="problemas">Problemas</a></nav>
+<nav class="tabs" aria-label="Bloques"><a href="#b1" data-tab="b1"><b>1</b>Proyecto</a><a href="#b2" data-tab="b2"><b>2</b>Layouts y controles</a><a href="#ev" data-tab="ev">Eventos</a><a href="#b3" data-tab="b3"><b>3</b>Data binding</a><a href="#b4" data-tab="b4"><b>4</b>MVVM y listas</a><a href="#cmd" data-tab="cmd">Comandos</a><a href="#b5" data-tab="b5"><b>5</b>Navegación</a><a href="#b6" data-tab="b6"><b>6</b>Estilos</a><a href="#adopta" data-tab="adopta">Adopta (examen)</a><a href="#test" data-tab="test">Test</a><a href="#chuletas" data-tab="chuletas">Chuletas</a><a href="#problemas" data-tab="problemas">Problemas</a></nav>
 </header>
 <main>
 <section class="tab" id="b1" data-tab="b1" hidden>
@@ -2567,7 +2567,511 @@ Application.Current!.Resources.MergedDictionaries.<span class="t-fn">Add</span>(
 <h2><a href="#adopta--errores">Errores que tuve y su arreglo</a></h2>
 <div class="table"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Arreglo</th></tr></thead><tbody><tr><td data-label="Síntoma">No compila (CS7036)</td><td data-label="Causa"><code>new MascotaDetallesView()</code> sin el ViewModel</td><td data-label="Arreglo"><code>new MascotaDetallesView(viewModel)</code></td></tr><tr><td data-label="Síntoma">Lista vacía</td><td data-label="Causa">Sin <code>BindingContext</code> en la página principal</td><td data-label="Arreglo"><code>BindingContext = viewModel;</code> tras <code>InitializeComponent()</code></td></tr><tr><td data-label="Síntoma"><code>PushAsync</code> no navega</td><td data-label="Causa">Sin <code>NavigationPage</code> en <code>App.xaml.cs</code></td><td data-label="Arreglo"><code>new Window(new NavigationPage(new MascotaViewPrincipal()))</code></td></tr><tr><td data-label="Síntoma">Error de XAML en la lista</td><td data-label="Causa"><code>&lt;CollectionView ... /&gt;</code> cerrada antes del <code>ItemTemplate</code></td><td data-label="Arreglo">Abrir con <code>&gt;</code> y cerrar con <code>&lt;/CollectionView&gt;</code></td></tr><tr><td data-label="Síntoma">Solo se ve un control</td><td data-label="Causa"><code>Border</code> o <code>ContentPage</code> con varios hijos</td><td data-label="Arreglo">Meterlos en un <code>VerticalStackLayout</code></td></tr><tr><td data-label="Síntoma">Detalle en blanco</td><td data-label="Causa"><code>{Binding Nombre}</code> en vez de <code>{Binding MascotaSeleccionada.Nombre}</code>, o nombre mal escrito</td><td data-label="Arreglo">Ruta con punto y nombre exacto</td></tr><tr><td data-label="Síntoma">Arranca en el detalle</td><td data-label="Causa"><code>MascotaSeleccionada = new Mascota()</code></td><td data-label="Arreglo">Que empiece en <code>null</code> y <code>if (... == null) return;</code></td></tr><tr><td data-label="Síntoma"><code>SelectedItem</code> raro</td><td data-label="Causa"><code>SelectedItem="{Binding ColeccionMascotas}"</code> (la lista entera)</td><td data-label="Arreglo"><code>SelectedItem="{Binding MascotaSeleccionada}"</code></td></tr><tr><td data-label="Síntoma">Imagen en blanco</td><td data-label="Causa"><code>perro3.jpg</code> no existía</td><td data-label="Arreglo">Mismo nombre y extensión que el archivo de <code>Resources/Images</code></td></tr></tbody></table></div>
 </article>
-<nav class="pasar"><a href="#b6">← Estilos</a><a href="#chuletas">Chuletas →</a></nav>
+<nav class="pasar"><a href="#b6">← Estilos</a><a href="#test">Test →</a></nav>
+</section>
+<section class="tab" id="test" data-tab="test" hidden>
+<p class="kicker">Teórico mar 1/12</p><h1>Test teórico interactivo</h1>
+<nav class="indice" aria-label="Recetas de este bloque"><a href="#test--practicar">Practicar</a></nav>
+<article class="receta" id="test--practicar">
+<h2><a href="#test--practicar">Practicar</a></h2>
+<p>91 preguntas de los PDF 1–5, los estilos, los converters y los comandos: las 40 del simulacro rehechas y 51 nuevas. Las de tipo test se corrigen al tocar una opción; en las abiertas se contesta primero (en voz alta o en la libreta) y después se marca «La sabía» o «No la sabía». Cada respuesta lleva un enlace a su receta. El progreso se guarda en este dispositivo.</p>
+<style>
+.tq { --ok: oklch(0.55 0.13 150); --ko: oklch(0.55 0.17 25); --okbg: oklch(0.55 0.13 150 / .12); --kobg: oklch(0.55 0.17 25 / .12); }
+.tq-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; }
+.tq-chip { font: inherit; font-size: .9rem; border: 1px solid var(--rule); background: var(--chip); color: var(--text); border-radius: 999px; padding: .45rem .9rem; cursor: pointer; min-height: 2.5rem; }
+.tq-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+.tq-chip small { opacity: .75; margin-left: .25rem; }
+.tq-modos { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 1rem; }
+.tq-stats { font-size: .92rem; color: var(--soft); margin: 0 0 1rem; }
+.tq-prog { height: 6px; background: var(--chip); border-radius: 99px; overflow: hidden; margin: .4rem 0 0; display: flex; }
+.tq-prog i { display: block; height: 100%; }
+.tq-card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 1.1rem 1.2rem; }
+.tq-head { display: flex; justify-content: space-between; gap: .5rem; font-size: .85rem; color: var(--soft); margin: 0 0 .6rem; }
+.tq-q { font-size: 1.12rem; line-height: 1.55; margin: 0 0 .8rem; }
+.tq-code { background: var(--code-bg); color: var(--code-text); font-family: var(--mono, monospace); font-size: .86rem; line-height: 1.5; padding: .8rem 1rem; border-radius: 10px; overflow-x: auto; white-space: pre; margin: 0 0 .9rem; }
+.tq-ops { display: grid; gap: .55rem; margin: 0 0 .9rem; }
+.tq-op { font: inherit; text-align: left; font-size: 1rem; line-height: 1.45; padding: .8rem 1rem; min-height: 3rem; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--bg); color: var(--text); cursor: pointer; display: flex; gap: .7rem; align-items: flex-start; }
+.tq-op b { font-weight: 700; color: var(--accent); min-width: 1.2rem; }
+.tq-op.ok { border-color: var(--ok); background: var(--okbg); }
+.tq-op.ko { border-color: var(--ko); background: var(--kobg); }
+.tq-op:disabled { cursor: default; }
+.tq-r { border-radius: 10px; padding: .85rem 1rem; line-height: 1.6; margin: 0 0 .9rem; background: var(--chip); }
+.tq-r.ok { background: var(--okbg); border-left: 4px solid var(--ok); border-radius: 0 10px 10px 0; }
+.tq-r.ko { background: var(--kobg); border-left: 4px solid var(--ko); border-radius: 0 10px 10px 0; }
+.tq-r a { font-weight: 600; }
+.tq-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+.tq-btn { font: inherit; font-size: 1rem; padding: .7rem 1.2rem; min-height: 3rem; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--chip); color: var(--text); cursor: pointer; }
+.tq-btn.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+.tq-btn.okb { border-color: var(--ok); color: var(--ok); }
+.tq-btn.kob { border-color: var(--ko); color: var(--ko); }
+.tq-fin h3 { margin: 0 0 .5rem; }
+.tq-tabla { width: 100%; border-collapse: collapse; font-size: .92rem; margin: .6rem 0 1rem; }
+.tq-tabla td { padding: .35rem .3rem; border-bottom: 1px solid var(--rule); }
+.tq-tabla td:last-child { text-align: right; white-space: nowrap; }
+.tq-vacio { color: var(--soft); }
+</style>
+<div class="tq" id="tq">
+  <div class="tq-bar" id="tqBloques" role="group" aria-label="Bloques"></div>
+  <div class="tq-modos" role="group" aria-label="Qué preguntas">
+    <button type="button" class="tq-chip" data-modo="todas" aria-pressed="true">Todas</button>
+    <button type="button" class="tq-chip" data-modo="pendientes" aria-pressed="false">Sin acertar</button>
+    <button type="button" class="tq-chip" data-modo="falladas" aria-pressed="false">Solo falladas</button>
+    <button type="button" class="tq-chip" data-tipo="test" aria-pressed="false">Solo tipo test</button>
+  </div>
+  <div class="tq-stats" id="tqStats"></div>
+  <div class="tq-card" id="tqCard"></div>
+</div>
+<script>
+// Banco de preguntas del test teórico de DEINT (MAUI). Lo incrusta build.py en la pestaña «Test».
+// Campos: id (fijo, no cambiar: guarda el progreso), b (bloque), k ('test' o 'abierta'), q (pregunta),
+// c (código, opcional), o (opciones), a (índice de la correcta), r (explicación), rec (receta del temario).
+// En q, o y r: `código` entre comillas invertidas.
+const BLOQUES = {
+  maui: 'MAUI y proyecto', lay: 'Layouts y controles', bind: 'Data binding', mvvm: 'MVVM',
+  cmd: 'Comandos', conv: 'Converters', nav: 'Navegación', est: 'Estilos', list: 'Listas'
+};
+const PREGUNTAS = [
+// ---------- MAUI y proyecto ----------
+{id:'m1', b:'maui', k:'test', q:'¿Qué es .NET MAUI y de qué tecnología es la evolución?',
+ o:['Un framework web de Microsoft basado en Blazor.','Un framework multiplataforma para apps nativas móviles y de escritorio con C# y XAML; evolución de Xamarin.Forms.','Una librería de Android para escribir XAML.','Un sustituto de WPF que solo funciona en Windows.'], a:1,
+ r:'Con una sola base de código genera apps para Android, iOS, macOS y Windows. Es la evolución de Xamarin.Forms, ampliada de móvil a escritorio y con los controles reescritos.', rec:'chuletas--teoria'},
+{id:'m2', b:'maui', k:'abierta', q:'¿Qué significa «proyecto único» en MAUI? Di dos ventajas.',
+ r:'Un solo proyecto compartido que apunta a Android, iOS, macOS y Windows. Ventajas: recursos compartidos (imágenes, fuentes) en un sitio, un único manifiesto (título, id, versión), un único punto de entrada, selección sencilla del destino de depuración y acceso a lo específico de cada plataforma en `Platforms/`.', rec:'chuletas--teoria'},
+{id:'m3', b:'maui', k:'abierta', q:'Di para qué sirve cada archivo: `MauiProgram.cs`, `App.xaml`, `App.xaml.cs` y `MainPage.xaml.cs`.',
+ r:'`MauiProgram.cs`: punto de entrada; configura la app y apunta a la clase `App`. `App.xaml`: recursos de toda la app (colores, estilos, converters, diccionarios). `App.xaml.cs`: crea la ventana y decide la primera página en `CreateWindow` (en vuestras apps, `new NavigationPage(new PrincipalView())`). `MainPage.xaml.cs`: código de la página (constructor con `InitializeComponent()`, `BindingContext`, eventos).', rec:'b1--archivos'},
+{id:'m4', b:'maui', k:'abierta', q:'Di tres cosas que el XAML no puede hacer y qué pieza permite meter algo «condicional» en un binding.',
+ r:'XAML no contiene código (los manejadores van en el `.xaml.cs`), no tiene bucles y no tiene condicionales. Para algo condicional se usa un converter en el binding (por ejemplo, bool → «Adoptado» / «Disponible»).', rec:'b1--xaml-teoria'},
+{id:'m5', b:'maui', k:'test', q:'¿Qué pasa si se borra `InitializeComponent()` del constructor de una página?',
+ o:['No compila.','La página sale vacía y los controles con `x:Name` valen `null`.','Funciona igual, solo es más lento.','Se cierra la app al arrancar siempre.'], a:1,
+ r:'`InitializeComponent()` carga el XAML: crea los controles, los anida, conecta los eventos y los pone como contenido. Sin él, compila, pero no hay nada en pantalla y los `x:Name` son `null`.', rec:'b1--arranque'},
+{id:'m6', b:'maui', k:'test', q:'¿En qué runtime se ejecuta una app MAUI en Windows?',
+ o:['Mono','CoreCLR','JVM','WebAssembly'], a:1,
+ r:'En Windows, CoreCLR (con WinUI 3). En Android, iOS y macOS, Mono.', rec:'chuletas--teoria'},
+{id:'m7', b:'maui', k:'test', q:'¿Cómo se compila una app MAUI para iOS?',
+ o:['JIT al arrancar, como en Android.','AOT completo a código ARM nativo.','Se interpreta el IL en el móvil.','Se compila a JavaScript.'], a:1,
+ r:'iOS: AOT (ahead-of-time) a código ARM nativo. Android: C# → IL → JIT al arrancar. Para compilar iOS y macOS hace falta un Mac.', rec:'chuletas--teoria'},
+{id:'m8', b:'maui', k:'test', q:'¿Qué es la recarga activa (Hot Reload)?',
+ o:['Reiniciar la app automáticamente cada vez que falla.','Ver los cambios de XAML y C# con la app en marcha, sin recompilar y sin perder el estado.','Descargar actualizaciones de la tienda.','Recompilar solo la plataforma de Android.'], a:1,
+ r:'Hay recarga activa de .NET (C#) y de XAML: los cambios se ven con la app abierta, sin perder la navegación ni los datos.', rec:'chuletas--teoria'},
+{id:'m9', b:'maui', k:'abierta', q:'Ordena el arranque de una app: `InitializeComponent()`, constructor de `App`, `MauiProgram`, `CreateWindow`, constructor de la página.',
+ r:'`MauiProgram` → constructor de `App` → `CreateWindow` → constructor de la página → `InitializeComponent()`.', rec:'b1--arranque'},
+{id:'m10', b:'maui', k:'test', q:'Se mueve una vista a la carpeta `MVVM/Views` y deja de compilar con «x:Class does not match». ¿Qué pasa?',
+ o:['Falta añadir la vista a `App.xaml`.','El `x:Class` del XAML y el `namespace` del `.cs` no coinciden.','Las vistas no pueden estar en subcarpetas.','Falta el `BindingContext`.'], a:1,
+ r:'El `namespace` sigue a la carpeta. `x:Class="MiApp.MVVM.Views.X"` en el XAML y `namespace MiApp.MVVM.Views;` en el `.cs` tienen que ser iguales.', rec:'b1--crear'},
+{id:'m11', b:'maui', k:'test', q:'¿Qué tipo de página da una pila de páginas con barra superior y botón Atrás?',
+ o:['ContentPage','TabbedPage','NavigationPage','FlyoutPage'], a:2,
+ r:'`NavigationPage` (pila LIFO, `PushAsync` / `PopAsync`). `TabbedPage` = pestañas; `FlyoutPage` = menú lateral + detalle; `ContentPage` = una sola vista.', rec:'b1--paginas'},
+{id:'m12', b:'maui', k:'test', q:'¿Qué carpeta del proyecto guarda el código específico de Android, iOS, Windows…?',
+ o:['`Resources/`','`Platforms/`','`MVVM/`','`Properties/`'], a:1,
+ r:'`Platforms/`: casi nunca se toca. `Resources/` guarda imágenes, fuentes, iconos y estilos compartidos.', rec:'b1--archivos'},
+
+// ---------- Layouts y controles ----------
+{id:'l1', b:'lay', k:'test', q:'¿Cuántos hijos admite un `Border`? ¿Y cómo se meten dos controles dentro?',
+ o:['Varios, sin más.','Uno solo: se mete un layout (por ejemplo `VerticalStackLayout`) y los controles dentro de él.','Dos como máximo.','Ninguno: solo dibuja un borde alrededor.'], a:1,
+ r:'`ContentPage`, `ScrollView` y `Border` tienen un solo hijo (`Content`). `Grid` y los StackLayout, varios.', rec:'b2--contenedores'},
+{id:'l2', b:'lay', k:'abierta', q:'Explica cómo se reparten alto y ancho.', c:`<Grid RowDefinitions="Auto,*,50" ColumnDefinitions="2*,*">`,
+ r:'Filas: la 0 mide lo que su contenido (`Auto`), la 2 mide 50 fijos y la 1 se queda con lo que sobra (`*`). Columnas: el ancho se reparte en 3 partes; la 0 se lleva 2 y la 1 se lleva 1. Ojo: `ColumnDefinitions="2"` no crea dos columnas, crea una de 2 de ancho.', rec:'b2--grid'},
+{id:'l3', b:'lay', k:'abierta', q:'El título debería ocupar las dos columnas y Guardar ir debajo a la izquierda. ¿Qué falla?', c:`<Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*">
+    <Label Text="Título" />
+    <Button Text="Guardar" Grid.Row="2" />
+    <Button Text="Borrar" Grid.Row="1" Grid.Column="1" />
+</Grid>`,
+ r:'El título necesita `Grid.ColumnSpan="2"`. `Grid.Row="2"` no existe (solo 0 y 1): debe ser `Grid.Row="1"`. Un índice fuera de rango no da error: el control va a la última fila y se superpone.', rec:'b2--grid'},
+{id:'l4', b:'lay', k:'test', q:'Un `Grid ColumnDefinitions="*,*"` dentro de un `ScrollView Orientation="Horizontal"` no reparte la pantalla. ¿Por qué?', c:`<ScrollView Orientation="Horizontal">
+    <Grid ColumnDefinitions="*,*"> ... </Grid>
+</ScrollView>`,
+ o:['Faltan `Grid.Column` en los hijos.','El ScrollView horizontal da al hijo un ancho ilimitado, y repartir «lo que sobra» con `*` no tiene sentido: las columnas quedan como `Auto`.','El Grid no puede ir dentro de un ScrollView.','Hay que poner `HorizontalOptions="Fill"`.'], a:1,
+ r:'Pasó en el práctico. Arreglo: quitar el ScrollView horizontal (o usar uno vertical) o dar anchos fijos. Lo mismo pasa con filas `*` dentro de un ScrollView vertical.', rec:'b2--contenedores'},
+{id:'l5', b:'lay', k:'test', q:'Se quiere el precio pegado a la derecha. ¿Qué se usa?', c:`<HorizontalStackLayout>
+    <Label Text="Total" />
+    <Label Text="25 €" HorizontalOptions="End" />
+</HorizontalStackLayout>`,
+ o:['Está bien así.','`HorizontalOptions="EndAndExpand"` en el HorizontalStackLayout.','Un `Grid ColumnDefinitions="*,Auto"`: total en la columna 0 y precio en la 1.','`Margin` negativo.'], a:2,
+ r:'Un HorizontalStackLayout pone los hijos uno detrás de otro con el ancho justo: `End` no los empuja a la derecha.', rec:'b2--stack'},
+{id:'l6', b:'lay', k:'test', q:'Un `Grid ColumnDefinitions="*,2*"` mide 300 de ancho. ¿Cuánto mide cada columna?',
+ o:['150 y 150','100 y 200','200 y 100','300 y 600'], a:1,
+ r:'Se reparte en 3 partes de 100: la primera se lleva 1 (100) y la segunda 2 (200).', rec:'b2--grid'},
+{id:'l7', b:'lay', k:'test', q:'Unos botones de letras no caben en una línea y deben bajar a la siguiente. ¿Qué layout y propiedad?',
+ o:['`HorizontalStackLayout` con `Spacing`','`FlexLayout` con `Wrap="Wrap"`','`Grid` con `ColumnSpan`','`AbsoluteLayout`'], a:1,
+ r:'`FlexLayout Direction="Row" Wrap="Wrap"`: si no caben, pasan a la línea siguiente (P2 Ahorcado). Por defecto `Wrap` es `NoWrap`.', rec:'b2--flex'},
+{id:'l8', b:'lay', k:'test', q:'¿Qué valores admite `ProgressBar.Progress`?',
+ o:['De 0 a 100','De 0 a 1','De -1 a 1','Cualquier número'], a:1,
+ r:'De 0 a 1: `Progress="0.5"` es la mitad. El color, con `ProgressColor`. Para una rueda sin progreso, `ActivityIndicator IsRunning="True"`.', rec:'b2--picker'},
+{id:'l9', b:'lay', k:'test', q:'¿Qué significa `AbsoluteLayout.LayoutBounds="0.5, 0, 100, 100"` con `LayoutFlags="PositionProportional"`?',
+ o:['Posición proporcional: centrado en horizontal, arriba, y tamaño 100×100.','Mide la mitad de la pantalla.','Está a 0,5 píxeles del borde.','Ocupa el 100 % del ancho y del alto.'], a:0,
+ r:'`LayoutBounds` = x, y, ancho, alto. Con `PositionProportional`, x e y van de 0 a 1 (0.5 = centrado) y el tamaño va en unidades.', rec:'b2--absolute'},
+{id:'l10', b:'lay', k:'test', q:'¿Cómo se redondean las esquinas de un `Border`?',
+ o:['`CornerRadius="10"` directamente en el Border.','Con `<Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>`.','Con `Radius="10"`.','No se puede: hay que usar `Frame`.'], a:1,
+ r:'El Border dibuja la forma de `StrokeShape`. `Stroke` es el color del borde y `StrokeThickness` su grosor.', rec:'b2--contenedores'},
+{id:'l11', b:'lay', k:'test', q:'Un `Picker` muestra opciones. ¿Qué evento salta al elegir una?',
+ o:['`Clicked`','`SelectedIndexChanged`','`Toggled`','`ValueChanged`'], a:1,
+ r:'`Picker` → `SelectedIndexChanged`. `Switch` → `Toggled`; `Slider` / `Stepper` → `ValueChanged`; `CheckBox` → `CheckedChanged`.', rec:'chuletas--eventos'},
+
+// ---------- Data binding ----------
+{id:'d1', b:'bind', k:'abierta', q:'¿Qué es el data binding y por qué se usa en vez de eventos?',
+ r:'Vincular dos propiedades (destino y origen) para que el cambio de una se refleje sola en la otra. Sin binding habría un manejador por control (`ValueChanged` del Slider que copia el valor a la Label…). Quita código repetido, deja el XAML declarativo y permite separar vista y datos (MVVM). El destino tiene que ser una propiedad enlazable de un `BindableObject`.', rec:'b3--que-es'},
+{id:'d2', b:'bind', k:'test', q:'En este binding, ¿cuál es el destino?', c:`<Slider x:Name="sliderTamano" Maximum="60" Minimum="10" />
+<Label Text="Hola"
+       FontSize="{Binding Source={x:Reference sliderTamano}, Path=Value}" />`,
+ o:['El Slider y su `Value`.','La Label y su `FontSize`.','El ViewModel.','`x:Reference`.'], a:1,
+ r:'El binding siempre se escribe en el destino: la Label y su `FontSize`. El origen es el Slider y su `Value`. `x:Reference` busca otro control por su `x:Name`.', rec:'b3--vista-vista'},
+{id:'d3', b:'bind', k:'test', q:'Un control hereda un `BindingContext` y además su binding tiene `Source`. ¿Cuál se usa?',
+ o:['El BindingContext, porque se hereda.','El `Source` del binding: tiene prioridad.','Da error de compilación.','Los dos a la vez.'], a:1,
+ r:'Si están los dos, gana `Source`.', rec:'b3--herencia'},
+{id:'d4', b:'bind', k:'abierta', q:'¿Qué significa que el `BindingContext` «se hereda por el árbol visual»? Pon un ejemplo.',
+ r:'Si se asigna a un elemento, todos sus hijos lo usan sin ponerlo otra vez. Ejemplo: `BindingContext = viewModel;` en el constructor de la página y todas sus Label, Entry y la CollectionView enlazan a propiedades del ViewModel.', rec:'b3--herencia'},
+{id:'d5', b:'bind', k:'abierta', q:'Explica los modos `OneWay`, `TwoWay`, `OneWayToSource` y `OneTime`.',
+ r:'`OneWay`: origen → destino (por defecto casi siempre). `TwoWay`: en los dos sentidos. `OneWayToSource`: destino → origen. `OneTime`: origen → destino solo cuando cambia el BindingContext; no vigila cambios. `Default`: el modo predeterminado de esa propiedad.', rec:'b3--modos'},
+{id:'d6', b:'bind', k:'test', q:'¿Cuál de estas propiedades es `TwoWay` por defecto?',
+ o:['`Label.Text`','`Entry.Text`','`BoxView.Color`','`Image.Rotation`'], a:1,
+ r:'También: `Slider.Value`, `Stepper.Value`, `Switch.IsToggled`, `Picker.SelectedItem`, `DatePicker.Date`, `Editor.Text`, `SearchBar.Text`. Son los controles en los que el usuario escribe o elige.', rec:'b3--modos'},
+{id:'d7', b:'bind', k:'test', q:'Compila y arranca, pero al tocar un coche el detalle sale vacío. ¿Por qué no avisa nadie?', c:`// ViewModel
+public Coche CocheSeleccionado { get; set; }
+
+<CollectionView SelectedItem="{Binding CocheSelecionado}" ... />`,
+ o:['Falta `Mode=TwoWay`.','El nombre está mal escrito y un binding a una propiedad que no existe no da error: no hace nada.','`SelectedItem` no se puede enlazar.','Falta `SelectionMode`.'], a:1,
+ r:'Falta una «c». La ruta del binding es un texto que se resuelve al ejecutar; si no existe, como mucho sale un aviso en la ventana de Salida. Pasó en el práctico.', rec:'chuletas--errores'},
+{id:'d8', b:'bind', k:'test', q:'Si `Precio` vale 12.5, ¿qué muestra?', c:`<Label Text="{Binding Precio, StringFormat='Total: {0:F2} €'}" />`,
+ o:['Total: 12.5 €','Total: 12,50 €','Total: {0:F2} €','12,50'], a:1,
+ r:'`{0}` es el hueco del valor y `F2` lo formatea con 2 decimales (con coma en español).', rec:'b3--stringformat'},
+{id:'d9', b:'bind', k:'test', q:'¿Qué hace este código?', c:`label.BindingContext = slider;
+label.SetBinding(Label.RotationProperty, "Value");`,
+ o:['Gira el Slider.','Enlaza la rotación de la Label con el valor del Slider, desde C#.','Copia una vez el valor y ya no cambia.','No compila: el binding solo se hace en XAML.'], a:1,
+ r:'Es el mismo binding que en XAML. La propiedad destino se indica con su `BindableProperty` (`Label.RotationProperty`) y la del origen con su nombre en texto.', rec:'b3--codigo'},
+{id:'d10', b:'bind', k:'test', q:'¿Qué hace `{x:Static sys:DateTime.Now}` como BindingContext?',
+ o:['Un reloj que se actualiza cada segundo.','Lee la fecha una vez al crear la página y no cambia.','Da error: no se puede enlazar a una fecha.','Guarda la fecha en el ViewModel.'], a:1,
+ r:'`x:Static` lee un campo o propiedad estática. Para un reloj que avance hace falta un ViewModel que avise.', rec:'b3--static'},
+{id:'d11', b:'bind', k:'test', q:'¿Cuándo se puede omitir `Path=` en un binding?',
+ o:['Nunca.','Cuando la ruta va la primera: `{Binding Value, Source=…}`.','Solo con `x:Reference`.','Solo en modo TwoWay.'], a:1,
+ r:'`{Binding Value, Source={x:Reference slider}}` equivale a `{Binding Source={x:Reference slider}, Path=Value}`.', rec:'b3--vista-vista'},
+{id:'d12', b:'bind', k:'test', q:'Un `Slider` tiene `Minimum="10"` y `Maximum="60"`. ¿Qué orden recomienda el recetario?',
+ o:['Da igual.','`Maximum` antes que `Minimum`, para que el mínimo nunca supere al máximo por defecto (1).','`Minimum` antes, siempre.','Hay que ponerlos en el `.xaml.cs`.'], a:1,
+ r:'El Maximum por defecto es 1: si se pone primero `Minimum="10"`, el mínimo supera al máximo y salta una excepción.', rec:'b3--vista-vista'},
+
+// ---------- MVVM ----------
+{id:'v1', b:'mvvm', k:'abierta', q:'Explica qué va en Model, View y ViewModel y quién conoce a quién.',
+ r:'Model: los datos (`Coche`). View: el XAML y su `.xaml.cs`. ViewModel: contiene los Model, las colecciones y la lógica. La View conoce al ViewModel por el `BindingContext`; el ViewModel no sabe nada de la View; el Model no sabe nada de nadie. Se conectan por data binding.', rec:'b4--que-es'},
+{id:'v2', b:'mvvm', k:'abierta', q:'¿Para qué sirve `INotifyPropertyChanged`? ¿Qué hace Fody con `[AddINotifyPropertyChangedInterface]`?',
+ r:'Interfaz con un único evento, `PropertyChanged`, que se lanza al cambiar una propiedad para que el binding repinte. Sin ella la vista no se entera de los cambios. Fody escribe ese código al compilar: implementa la interfaz y lanza el evento en cada `set`.', rec:'b3--fody'},
+{id:'v3', b:'mvvm', k:'test', q:'La lista sale vacía y la selección no llega. ¿Qué falla?', c:`[AddINotifyPropertyChangedInterface]
+public class TiendaViewModel
+{
+    public ObservableCollection<Producto> Productos = new();
+    public Producto ProductoSeleccionado;
+}`,
+ o:['Falta `Mode=TwoWay`.','Son campos, no propiedades: les falta `{ get; set; }` y el binding no los ve.','Hay que usar `List`.','Falta el constructor.'], a:1,
+ r:'El binding solo ve propiedades públicas. `public ObservableCollection<Producto> Productos { get; set; } = new();`', rec:'chuletas--errores'},
+{id:'v4', b:'mvvm', k:'test', q:'¿Por qué `ObservableCollection` y no `List` en un `ItemsSource`?',
+ o:['Es más rápida.','Avisa cuando se añade o se quita un elemento y la lista se repinta sola.','`List` no se puede enlazar.','Avisa cuando cambia una propiedad de un elemento.'], a:1,
+ r:'Avisa de altas y bajas. El cambio de una propiedad de un elemento lo avisa el propio Model con Fody.', rec:'b4--observable'},
+{id:'v5', b:'mvvm', k:'test', q:'Compila, pero la pantalla sale vacía. ¿Por qué?', c:`public partial class PrincipalView : ContentPage
+{
+    PrincipalViewModel viewModel;
+    public PrincipalView()
+    {
+        InitializeComponent();
+        BindingContext = viewModel;
+    }
+}`,
+ o:['Falta `async`.','`viewModel` se declara pero nunca se crea: vale `null`.','El BindingContext va antes de `InitializeComponent()`.','Falta `[AddINotifyPropertyChangedInterface]` en la vista.'], a:1,
+ r:'Falta `viewModel = new PrincipalViewModel();` antes de asignarlo.', rec:'b4--clicked-vm'},
+{id:'v6', b:'mvvm', k:'test', q:'Con `{Binding Person.Name}`, cambia `Name` pero la Label no se actualiza. El ViewModel tiene Fody. ¿Qué falta?',
+ o:['Nada: `{Binding}` no puede tener puntos.','Que la clase `Person` también avise (Fody en `Person`).','`Mode=OneTime`.','Reiniciar la app.'], a:1,
+ r:'El ViewModel avisa cuando se reemplaza `Person` entero; el cambio de `Name` lo tiene que avisar `Person`.', rec:'b4--viewmodel'},
+{id:'v7', b:'mvvm', k:'test', q:'Con MVVM y `Clicked`, ¿qué se queda en el `.xaml.cs`?',
+ o:['Los cálculos y la lista.','Lo que es de la página o del control: navegar, `DisplayAlertAsync`, deshabilitar ese botón… y la llamada al método del ViewModel.','Nada, el `.xaml.cs` se borra.','Los `Label.Text = …`.'], a:1,
+ r:'Lo de los datos (calcular, añadir, contar) va al ViewModel. El manejador no toca Labels: llama al ViewModel y los bindings repintan.', rec:'b4--clicked-vm'},
+{id:'v8', b:'mvvm', k:'test', q:'¿Qué hace este XAML?', c:`<ContentPage.BindingContext>
+    <vm:PersonViewModel />
+</ContentPage.BindingContext>`,
+ o:['Declara un estilo.','Crea el ViewModel desde el XAML y lo pone de BindingContext de la página.','Navega a la página PersonViewModel.','Nada: el ViewModel solo se crea en C#.'], a:1,
+ r:'Es la alternativa a `BindingContext = new PersonViewModel();` en el `.xaml.cs`. Necesita el `xmlns:vm` con el namespace.', rec:'b4--viewmodel'},
+{id:'v9', b:'mvvm', k:'test', q:'En un `INotifyPropertyChanged` a mano, ¿qué hace `[CallerMemberName]` en `OnPropertyChanged`?',
+ o:['Llama al método de la vista.','Rellena solo el nombre de la propiedad que llama, para no escribirlo.','Valida el valor.','Lanza el evento dos veces.'], a:1,
+ r:'Así basta con `OnPropertyChanged();` dentro del `set`. Es lo que hace el teclado del PDF 4.', rec:'b3--inotify'},
+
+// ---------- Comandos ----------
+{id:'c1', b:'cmd', k:'test', q:'¿Qué contiene la interfaz `ICommand`?',
+ o:['`Execute`, `CanExecute` y el evento `CanExecuteChanged`.','`Clicked` y `Pressed`.','`Execute` y `PropertyChanged`.','`Command` y `CommandParameter`.'], a:0,
+ r:'Dos métodos y un evento, en `System.Windows.Input`. `Command` y `CommandParameter` son propiedades del Button.', rec:'cmd--que-es'},
+{id:'c2', b:'cmd', k:'abierta', q:'¿Qué ventaja tiene un `Command` frente a `Clicked` en una app MVVM?',
+ r:'La acción vive en el ViewModel y se conecta por binding: la vista no tiene código de botones. `CanExecute` deshabilita el botón solo, y un comando sirve para varios botones con distinto `CommandParameter`.', rec:'cmd--que-es'},
+{id:'c3', b:'cmd', k:'test', q:'Si `Total` vale 0, ¿cuánto vale tras pulsar «+5» y luego «+10»?', c:`SumarCommand = new Command<string>((cantidad) => Total += int.Parse(cantidad));
+
+<Button Text="+5"  Command="{Binding SumarCommand}" CommandParameter="5" />
+<Button Text="+10" Command="{Binding SumarCommand}" CommandParameter="10" />`,
+ o:['0: los dos botones no pueden compartir comando.','15','510','Da error: `CommandParameter` es un número.'], a:1,
+ r:'Cada botón llama a `Execute` con su `CommandParameter` («5», «10», como texto); `int.Parse` lo convierte y se suma.', rec:'cmd--parametro'},
+{id:'c4', b:'cmd', k:'test', q:'Tras comprar la última unidad, Comprar sigue habilitado. ¿Por qué?', c:`ComprarCommand = new Command(
+    () => Stock--,
+    () => Stock > 0);`,
+ o:['La condición está mal.','Falta `((Command)ComprarCommand).ChangeCanExecute();` después de `Stock--`.','Falta Fody en `Stock`.','`Command` no admite CanExecute.'], a:1,
+ r:'El botón solo pregunta `CanExecute` al enlazarse y cuando salta `CanExecuteChanged`, que se lanza con `ChangeCanExecute()`.', rec:'cmd--canexecute'},
+{id:'c5', b:'cmd', k:'test', q:'`Command="{Binding GuardarCommand}"`, la propiedad existe con `{ get; set; }`, y el botón no hace nada ni da error. ¿Qué se mira primero?',
+ o:['Que se haya creado en el constructor del ViewModel (`GuardarCommand = new Command(...)`).','Que tenga `async`.','Que el botón tenga `Clicked`.','Que esté en `App.xaml`.'], a:0,
+ r:'Si la propiedad vale `null`, el botón no hace nada. Después: el BindingContext y el nombre del binding.', rec:'cmd--errores'},
+{id:'c6', b:'cmd', k:'test', q:'Botón «Vaciar carrito», se puede pulsar siempre. ¿Qué constructor?',
+ o:['`new Command(Vaciar)`','`new Command(Vaciar, PuedeVaciar)`','`new Command<string>(Vaciar)`','`new Command<string>(Vaciar, PuedeVaciar)`'], a:0,
+ r:'Ni le llega un dato ni se bloquea.', rec:'cmd--que-es'},
+{id:'c7', b:'cmd', k:'test', q:'Venta de entradas: «Comprar 1», «Comprar 2», «Comprar 3» con una única propiedad ICommand; cada botón queda gris si no quedan suficientes. ¿Qué constructor?',
+ o:['`new Command(Comprar)`','`new Command(Comprar, PuedeComprar)`','`new Command<string>(Comprar)`','`new Command<string>(Comprar, PuedeComprar)`'], a:3,
+ r:'Cada botón manda su cantidad y la condición depende de ella: `bool PuedeComprar(string cantidad)`.', rec:'cmd--parametro'},
+{id:'c8', b:'cmd', k:'test', q:'¿Qué hace `ChangeCanExecute()`?',
+ o:['Cambia la condición de CanExecute.','Lanza `CanExecuteChanged` para que el botón vuelva a preguntar a CanExecute.','Ejecuta el comando.','Habilita el botón siempre.'], a:1,
+ r:'No decide nada: avisa. La regla la da el método de CanExecute.', rec:'cmd--canexecute'},
+{id:'c9', b:'cmd', k:'test', q:'¿Por qué se escribe `((Command)BorrarCommand).ChangeCanExecute();` con el cast?',
+ o:['Por rendimiento.','Porque `ChangeCanExecute()` es de la clase `Command`, no de la interfaz `ICommand`.','Porque es obligatorio en XAML.','Para convertir el parámetro a string.'], a:1,
+ r:'La propiedad es de tipo `ICommand`. Otra opción: declararla como `public Command BorrarCommand { get; set; }`.', rec:'cmd--canexecute'},
+{id:'c10', b:'cmd', k:'test', q:'`new Command<int>(Sumar)` con `CommandParameter="5"`. ¿Qué pasa al pulsar?',
+ o:['Suma 5.','El botón sale habilitado pero no hace nada, sin error.','Excepción y se cierra la app.','No compila.'], a:1,
+ r:'`CommandParameter="5"` es un `string`. Para números: `Command<string>` + `int.Parse`.', rec:'cmd--parametro'},
+{id:'c11', b:'cmd', k:'test', q:'Un botón «Borrar» dentro del `DataTemplate` de una CollectionView, con `Command="{Binding BorrarCommand}"`, no hace nada. ¿Por qué?',
+ o:['Los comandos no funcionan en listas.','Dentro de la plantilla `{Binding}` busca en el elemento de la fila, no en el ViewModel.','Falta `SelectionMode`.','Falta `ChangeCanExecute()`.'], a:1,
+ r:'Hay que salir hasta la página: `Command="{Binding Source={x:Reference pagina}, Path=BindingContext.BorrarCommand}"` y `CommandParameter="{Binding .}"` para mandar el elemento.', rec:'cmd--lista'},
+{id:'c12', b:'cmd', k:'test', q:'Un botón tiene `Command` y `Clicked` a la vez. ¿Qué se ejecuta primero?',
+ o:['El `Clicked`.','El comando, y después el `Clicked`.','Solo el comando.','Solo el `Clicked`.'], a:1,
+ r:'Se usa en Adopta: el comando cambia los datos en el ViewModel y el `Clicked` navega (`PopAsync`), que es cosa de la página.', rec:'cmd--navegar'},
+{id:'c13', b:'cmd', k:'test', q:'¿Dónde se navega (`Navigation.PopAsync`) si el botón usa un comando?',
+ o:['En el comando del ViewModel.','En un `Clicked` del `.xaml.cs` (el ViewModel no tiene `Navigation`).','En el Model.','En `App.xaml`.'], a:1,
+ r:'Navegar y mostrar alertas son cosas de la página.', rec:'cmd--navegar'},
+{id:'c14', b:'cmd', k:'test', q:'¿De qué tipo es la propiedad `CommandParameter` del Button?',
+ o:['`string`','`object`','`ICommand`','`int`'], a:1,
+ r:'`Command` es `ICommand`; `CommandParameter` es `object`. Con `CommandParameter="5"` llega el texto «5».', rec:'cmd--que-es'},
+{id:'c15', b:'cmd', k:'test', q:'¿Cómo se hace que tocar un `Border` ejecute un comando?',
+ o:['`<Border Command="…">`','Con un `TapGestureRecognizer Command="{Binding XCommand}"` en `Border.GestureRecognizers`.','Con `Clicked` en el Border.','No se puede.'], a:1,
+ r:'Otros con comando: `ImageButton.Command`, `SearchBar.SearchCommand`, `CollectionView.SelectionChangedCommand`.', rec:'cmd--otros'},
+{id:'c16', b:'cmd', k:'abierta', q:'Escribe de memoria un ViewModel con un número y dos botones: «+1» siempre activo y «−1» que no deja bajar de 0, con su XAML.',
+ r:'`public ICommand SumarCommand { get; set; }` y `RestarCommand`; en el constructor `SumarCommand = new Command(Sumar);` y `RestarCommand = new Command(Restar, PuedeRestar);`; `Sumar()` y `Restar()` cambian `Vasos` y llaman a `((Command)RestarCommand).ChangeCanExecute();`; `PuedeRestar()` devuelve `Vasos > 0`. XAML: `<Button Text="−1" Command="{Binding RestarCommand}" />`, `<Label Text="{Binding Vasos}" />`, `<Button Text="+1" Command="{Binding SumarCommand}" />`.', rec:'cmd--canexecute'},
+
+// ---------- Converters ----------
+{id:'k1', b:'conv', k:'abierta', q:'¿Qué es un converter, qué interfaz implementa y qué dos métodos tiene?',
+ r:'Una clase que transforma el valor de un binding cuando el tipo del origen no coincide con el del destino (bool → texto, bool → Color…). Implementa `IValueConverter`: `Convert` (origen → destino, el que se usa siempre) y `ConvertBack` (destino → origen, solo en TwoWay; si no se usa, `throw new NotImplementedException()`).', rec:'adopta--converter'},
+{id:'k2', b:'conv', k:'abierta', q:'Ordena los tres pasos para usar un converter y escribe cómo queda el binding.',
+ r:'1) Crear la clase que implementa `IValueConverter`. 2) Registrarla como recurso con su `xmlns` y `x:Key`: `<conv:VendidoATextoConverter x:Key="VendidoATexto" />`. 3) Usarla: `Text="{Binding Vendido, Converter={StaticResource VendidoATexto}}"`. Fallo típico: `Converter=NombreDeLaClase` sin registrar y sin `StaticResource`.', rec:'adopta--converter'},
+{id:'k3', b:'conv', k:'test', q:'¿Qué recibe `Convert` en su parámetro `value`?',
+ o:['El valor del destino (lo que se ve).','El valor del origen (la propiedad del ViewModel o del Model).','El nombre de la propiedad.','El control.'], a:1,
+ r:'Firma: `Convert(object value, Type targetType, object parameter, CultureInfo culture)`. Se hace el cast: `bool adoptado = (bool)value;`.', rec:'adopta--converter'},
+{id:'k4', b:'conv', k:'test', q:'Se quiere `TextColor` rojo si `Adoptado` es true. ¿Qué devuelve `Convert`?',
+ o:['El texto "Rojo".','Un `Color` (por ejemplo `Colors.Red`), porque el destino es de tipo Color.','Un bool.','Nada: se usa `ConvertBack`.'], a:1,
+ r:'El converter devuelve un valor del tipo del destino: Color para `TextColor`, string para `Text`, bool para `IsEnabled`.', rec:'adopta--converter'},
+{id:'k5', b:'conv', k:'test', q:'«StaticResource not found for key "VendidoATexto"». ¿Qué pasa?',
+ o:['El converter tiene un fallo en `Convert`.','No está registrado en `Resources` (App.xaml o página) o la clave está mal escrita.','Falta `ConvertBack`.','Falta Fody.'], a:1,
+ r:'El `x:Key` del registro y el `StaticResource` tienen que coincidir. En App.xaml, dentro del `ResourceDictionary`.', rec:'chuletas--errores'},
+
+// ---------- Navegación ----------
+{id:'n1', b:'nav', k:'abierta', q:'¿Qué es `NavigationPage`, cómo organiza las páginas y dónde se crea?',
+ r:'Navegación jerárquica con barra y botón Atrás. Pila LIFO. Se crea en `App.xaml.cs`: `new Window(new NavigationPage(new PrincipalView()))`. No es compatible con Shell.', rec:'b5--navigationpage'},
+{id:'n2', b:'nav', k:'abierta', q:'Diferencia entre `PushAsync` / `PopAsync` y `PushModalAsync` / `PopModalAsync`.',
+ r:'`PushAsync` mete la página en la pila (barra y Atrás); `PopAsync` vuelve. Necesitan NavigationPage. La modal es para una tarea que hay que terminar o cancelar, va en otra pila (`ModalStack`), no tiene Atrás en la barra y no necesita NavigationPage. Todas con `await`.', rec:'b5--modal'},
+{id:'n3', b:'nav', k:'abierta', q:'¿Cuáles son las dos formas de pasar datos a otra página al navegar?',
+ r:'1) Por el constructor: `PushAsync(new DetalleView(viewModel))` y dentro `BindingContext = viewModel;`. 2) Poniendo su BindingContext: `PushAsync(new DetalleView { BindingContext = coche })`.', rec:'b5--datos-constructor'},
+{id:'n4', b:'nav', k:'test', q:'«PushAsync is not supported globally». ¿Qué falta?',
+ o:['`await`.','Que la página esté dentro de una `NavigationPage` (o Shell).','Registrar la página en App.xaml.','`async` en el constructor.'], a:1,
+ r:'En `App.xaml.cs`: `new Window(new NavigationPage(new PrincipalView()))`.', rec:'b5--navigationpage'},
+{id:'n5', b:'nav', k:'test', q:'Desde la tercera página, ¿cómo se vuelve directamente a la primera?',
+ o:['`PopAsync()` dos veces es la única forma.','`await Navigation.PopToRootAsync();`','`PushAsync(new Primera())`','`PopModalAsync()`'], a:1,
+ r:'`PopToRootAsync` deja solo la raíz en la pila. Hacer `PushAsync(new Primera())` añadiría otra copia encima.', rec:'chuletas--navegacion'},
+{id:'n6', b:'nav', k:'test', q:'En la página de añadir se añade una tarea y al volver no aparece en la lista. Se usa `ObservableCollection`. ¿Qué pasa?',
+ o:['Falta `OnAppearing`.','La página de añadir creó otro ViewModel: hay que pasarle el mismo por el constructor.','Hay que usar List.','Falta `PopToRootAsync`.'], a:1,
+ r:'Las dos páginas tienen que compartir el mismo ViewModel (`new AnadirView(viewModel)`).', rec:'b5--compartir-vm'},
+{id:'n7', b:'nav', k:'test', q:'¿Qué texto sale en la barra de navegación de una página?',
+ o:['El nombre de la clase.','Su propiedad `Title`.','El `x:Name`.','Nada, la barra siempre está vacía.'], a:1,
+ r:'`<ContentPage Title="Mis tareas">`. Con `NavigationPage.HasNavigationBar="False"` se oculta la barra.', rec:'b5--barra'},
+{id:'n8', b:'nav', k:'test', q:'Tras un login, se quiere que Atrás no vuelva al login. ¿Qué se hace?',
+ o:['`PushAsync` del inicio y ya está.','Meter el inicio antes del login con `Navigation.InsertPageBefore(new InicioPage(), this)` y luego `PopAsync()`.','`PopModalAsync()`.','Borrar `App.xaml.cs`.'], a:1,
+ r:'Así el login sale de la pila. También existe `Navigation.RemovePage(pagina)`.', rec:'b5--pila'},
+
+// ---------- Estilos ----------
+{id:'e1', b:'est', k:'abierta', q:'Diferencia entre estilo explícito e implícito. Escribe uno de cada.',
+ r:'Explícito: `x:Key` + `TargetType`; solo se aplica a quien lo pide con `Style="{StaticResource clave}"`. Implícito: solo `TargetType`; se aplica a todos los controles de ese tipo exacto en su ámbito (no a subclases, salvo `ApplyToDerivedTypes="True"`). Ejemplos: `<Style x:Key="TituloStyle" TargetType="Label">…</Style>` y `<Style TargetType="Button">…</Style>`.', rec:'b6--explicito'},
+{id:'e2', b:'est', k:'test', q:'¿Qué falla? (En el práctico, la app no arrancaba.)', c:`<Style x:Key="FondoStyle">
+    <Setter Property="BackgroundColor" Value="#FFF4E0" />
+</Style>`,
+ o:['El color debe ir en inglés.','Falta `TargetType`: siempre es obligatorio.','Sobra el `x:Key`.','`Setter` va con `Name`, no con `Property`.'], a:1,
+ r:'Sin `TargetType` MAUI no sabe de qué control es `BackgroundColor`.', rec:'b6--explicito'},
+{id:'e3', b:'est', k:'test', q:'Estilo de App.xaml con `TextColor=Red` para Label, otro en la página con `Green` y la Label con `TextColor="Blue"`. ¿De qué color sale?',
+ o:['Rojo','Verde','Azul','Negro'], a:2,
+ r:'La propiedad puesta en el control gana. Entre estilos: control > página > aplicación. Sin el `Blue`, verde.', rec:'b6--prioridad'},
+{id:'e4', b:'est', k:'abierta', q:'¿Para qué sirve `BasedOn`? Di dos reglas.',
+ r:'Herencia de estilos: `BasedOn="{StaticResource BaseStyle}"`. El `TargetType` del hijo es el mismo o derivado del base (base `View` → `Label`, `Button`). Solo se hereda de estilos del mismo nivel o superior. Un implícito puede heredar de un explícito; un explícito no de un implícito (no tiene clave).', rec:'b6--basedon'},
+{id:'e5', b:'est', k:'test', q:'¿Qué ventaja tiene `StyleClass` sobre `Style`?',
+ o:['Es más rápido.','Un control puede llevar varias clases a la vez: `StyleClass="Redondo, Girado"`.','No necesita TargetType.','Funciona sin App.xaml.'], a:1,
+ r:'Se define con `Class="Redondo"`. Si dos clases tocan la misma propiedad, gana la que va más tarde en la lista.', rec:'b6--styleclass'},
+{id:'e6', b:'est', k:'abierta', q:'¿Cómo se importa un diccionario propio en `App.xaml`? ¿Qué hace `AppThemeBinding`?',
+ r:'Dentro de `<Application.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Resources/Styles/MisEstilos.xaml" />…`. `AppThemeBinding` elige un valor según el tema: `BackgroundColor="{AppThemeBinding Light=White, Dark=Black}"`.', rec:'b6--importar'},
+{id:'e7', b:'est', k:'test', q:'Diferencia entre `StaticResource` y `DynamicResource`.',
+ o:['Ninguna.','`StaticResource` lee el recurso una vez; `DynamicResource` sigue la clave y se actualiza si el recurso cambia en ejecución.','`DynamicResource` solo funciona con colores.','`StaticResource` es para App.xaml y `DynamicResource` para páginas.'], a:1,
+ r:'Ejemplo: `Resources["estiloAzul"] = Resources["estiloVerde"];` repinta los controles con `{DynamicResource estiloAzul}`.', rec:'b6--dinamico'},
+{id:'e8', b:'est', k:'test', q:'¿Cómo se fuerza el modo oscuro desde un botón, aunque el sistema esté en claro?',
+ o:['Cambiando todos los colores a mano.','`Application.Current.UserAppTheme = AppTheme.Dark;`','Con un `DynamicResource`.','No se puede: lo decide el sistema.'], a:1,
+ r:'Todos los `AppThemeBinding` se repintan al momento. `AppTheme.Unspecified` vuelve a seguir al sistema.', rec:'b6--tema-boton'},
+{id:'e9', b:'est', k:'test', q:'Un estilo implícito para `Button` en `<ContentPage.Resources>`. ¿A qué afecta?',
+ o:['A todos los botones de la app.','A todos los botones de esa página.','Solo al primer botón.','A ninguno: le falta `x:Key`.'], a:1,
+ r:'El ámbito es donde está el recurso: control, página (`ContentPage.Resources`) o app (`App.xaml`).', rec:'b6--implicito'},
+{id:'e10', b:'est', k:'test', q:'Un implícito con `TargetType="Button"`, ¿se aplica a una clase propia que hereda de Button?',
+ o:['Sí, siempre.','No, salvo que el estilo tenga `ApplyToDerivedTypes="True"`.','Solo si tiene `x:Key`.','Solo en Android.'], a:1,
+ r:'El implícito solo coge el tipo exacto.', rec:'b6--implicito'},
+{id:'e11', b:'est', k:'test', q:'¿Qué guarda un `ResourceDictionary`?',
+ o:['Solo estilos.','Recursos con clave: colores, estilos, converters, plantillas… que se usan con `StaticResource` o `DynamicResource`.','Las páginas de la app.','Los textos traducidos.'], a:1,
+ r:'Puede estar en un control, en la página, en App.xaml o en un archivo propio importado con `MergedDictionaries`.', rec:'b6--diccionario'},
+
+// ---------- Listas ----------
+{id:'s1', b:'list', k:'abierta', q:'Hay tres errores. Explica también qué hace `Span="2"`.', c:`<CollectionView ItemsSource="{Binding Coches}"
+                SelectionMode="Single"
+                SelectedItem="{Binding CocheSeleccionado}"
+                SelectionChanged="OnSeleccion">
+    <CollectionView.ItemsLayout>
+        <GridItemsLayout Orientation="Vertical" Span="2" />
+    </CollectionView.ItemsLayout>
+    <CollectionView.ItemTemplate>
+        <DataTemplate>
+            <Label Text="{Binding Marca}" />
+            <Label Text="{Binding CocheSeleccionado.Precio}" />
+        </DataTemplate>
+    </CollectionView.ItemTemplate>
+</CollectionView>
+
+private async void OnSeleccion(object sender, SelectionChangedEventArgs e)
+{
+    await Navigation.PushAsync(new DetalleView(viewModel));
+}`,
+ r:'1) El DataTemplate solo admite un hijo: las dos Label van en un layout. 2) Dentro de la plantilla el contexto es cada coche: `{Binding Precio}`. 3) Falta el nulo: al limpiar la selección vuelve a saltar `SelectionChanged`; primero `if (viewModel.CocheSeleccionado == null) return;`. `GridItemsLayout Span="2"` pone la lista en 2 columnas (no un Grid dentro de la plantilla).', rec:'b4--collectionview'},
+{id:'s2', b:'list', k:'test', q:'Dentro de un `DataTemplate`, ¿a qué apunta `{Binding Nombre}`?',
+ o:['Al ViewModel de la página.','Al elemento de la colección de esa fila.','Al control padre.','A `App.xaml`.'], a:1,
+ r:'`{Binding .}` es el elemento entero. Para llegar al ViewModel: `Source={x:Reference pagina}, Path=BindingContext.X`.', rec:'b4--binding-punto'},
+{id:'s3', b:'list', k:'test', q:'Para usar `SelectedItem` en una CollectionView, ¿qué `SelectionMode` hace falta?',
+ o:['`None` (el que viene por defecto)','`Single`','`Multiple`','Ninguno, se selecciona siempre.'], a:1,
+ r:'Por defecto es `None` y no se puede seleccionar. `Multiple` usa `SelectedItems`.', rec:'b4--collectionview'},
+{id:'s4', b:'list', k:'test', q:'Una CollectionView no hace scroll. ¿Causa más probable?',
+ o:['Le falta `ScrollView`.','Está dentro de un StackLayout o ScrollView: hay que ponerla en una fila `*` de un Grid.','Tiene `Span`.','Usa ObservableCollection.'], a:1,
+ r:'Un StackLayout le da alto ilimitado y la lista se estira sin desplazarse.', rec:'chuletas--errores'},
+{id:'s5', b:'list', k:'test', q:'¿En qué se diferencia `BindableLayout` de una `CollectionView`?',
+ o:['BindableLayout repite controles dentro de un layout (StackLayout, FlexLayout…) sin scroll ni selección propios.','BindableLayout solo admite strings.','Son lo mismo.','CollectionView no admite DataTemplate.'], a:0,
+ r:'BindableLayout es para pocos elementos (las letras del ahorcado en un FlexLayout). CollectionView, para listas largas con scroll y selección.', rec:'b4--bindable'},
+{id:'s6', b:'list', k:'test', q:'Un botón Borrar en cada fila con `Clicked`. ¿Cómo sabe el manejador qué tarea borrar?',
+ o:['Con `x:Name` del botón.','`(Tarea)((Button)sender).BindingContext`: el BindingContext del botón es su tarea.','Con `e.Index`.','No se puede: hay que usar un comando.'], a:1,
+ r:'Dentro de un DataTemplate no se puede usar `x:Name` desde el `.xaml.cs`: hay un control por fila.', rec:'b4--binding-punto'},
+{id:'s7', b:'list', k:'test', q:'Tras volver del detalle se pone `CocheSeleccionado = null`. ¿Para qué?',
+ o:['Para liberar memoria.','Para poder volver a tocar el mismo coche (si no, no cambia la selección y no salta el evento).','Para que se borre de la lista.','Es obligatorio en PopAsync.'], a:1,
+ r:'Y por eso el `SelectionChanged` empieza con la comprobación de nulo.', rec:'adopta--detalle-cs'}
+];
+
+(function () {
+  const KEY = 'deint-test-teorico-v1';
+  let estado = {};
+  try { estado = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { estado = {}; }
+  const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(estado)); } catch (e) {} };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const txt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  let bloque = 'todos', modo = 'todas', soloTest = false, cola = [], pos = 0, respondida = false;
+
+  function filtradas() {
+    return PREGUNTAS.filter(q => (bloque === 'todos' || q.b === bloque)
+      && (!soloTest || q.k === 'test')
+      && (modo === 'todas' || (modo === 'falladas' ? estado[q.id] === 'ko' : estado[q.id] !== 'ok')));
+  }
+  function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function pintarBloques() {
+    const cont = { todos: [0, 0] };
+    PREGUNTAS.forEach(q => { cont[q.b] = cont[q.b] || [0, 0]; cont[q.b][1]++; cont.todos[1]++; if (estado[q.id] === 'ok') { cont[q.b][0]++; cont.todos[0]++; } });
+    const nombres = Object.assign({ todos: 'Todo' }, BLOQUES);
+    $('tqBloques').innerHTML = Object.keys(nombres).map(k => `<button type="button" class="tq-chip" data-b="${k}" aria-pressed="${k === bloque}">${esc(nombres[k])}<small>${cont[k][0]}/${cont[k][1]}</small></button>`).join('');
+  }
+  function pintarStats() {
+    const lista = PREGUNTAS.filter(q => bloque === 'todos' || q.b === bloque);
+    const ok = lista.filter(q => estado[q.id] === 'ok').length, ko = lista.filter(q => estado[q.id] === 'ko').length;
+    const n = lista.length || 1;
+    $('tqStats').innerHTML = `Acertadas ${ok} · falladas ${ko} · sin hacer ${lista.length - ok - ko}`
+      + `<div class="tq-prog"><i style="width:${ok / n * 100}%;background:var(--ok, green)"></i><i style="width:${ko / n * 100}%;background:var(--ko, red)"></i></div>`;
+  }
+  function empezar() {
+    cola = barajar(filtradas()); pos = 0; pintarBloques(); pintarStats(); mostrar();
+  }
+  function marcar(q, bien) {
+    estado[q.id] = bien ? 'ok' : 'ko'; guardar(); pintarBloques(); pintarStats();
+  }
+  function enlace(q) {
+    return q.rec ? ` <a href="#${q.rec}">Leer en el temario →</a>` : '';
+  }
+  function botonesSiguiente() {
+    const ultima = pos >= cola.length - 1;
+    return `<div class="tq-btns"><button type="button" class="tq-btn pri" data-acc="sig">${ultima ? 'Ver resultado' : 'Siguiente →'}</button></div>`;
+  }
+  function mostrar() {
+    respondida = false;
+    const card = $('tqCard');
+    if (!cola.length) {
+      card.innerHTML = `<p class="tq-vacio">No hay preguntas con este filtro. ${modo === 'falladas' ? 'No tienes falladas aquí.' : ''}</p>`
+        + `<div class="tq-btns"><button type="button" class="tq-btn" data-acc="reset">Reiniciar progreso</button></div>`;
+      return;
+    }
+    if (pos >= cola.length) return fin();
+    const q = cola[pos];
+    let h = `<div class="tq-head"><span>${esc(BLOQUES[q.b])} · ${q.k === 'test' ? 'tipo test' : 'respuesta abierta'}</span><span>${pos + 1} / ${cola.length}</span></div>`;
+    h += `<p class="tq-q">${txt(q.q)}</p>`;
+    if (q.c) h += `<div class="tq-code">${esc(q.c)}</div>`;
+    if (q.k === 'test') {
+      h += '<div class="tq-ops">' + q.o.map((o, i) => `<button type="button" class="tq-op" data-op="${i}"><b>${'ABCDEF'[i]}</b><span>${txt(o)}</span></button>`).join('') + '</div>';
+      h += '<div id="tqRes"></div>';
+    } else {
+      h += '<p class="tq-vacio" style="margin:0 0 .8rem">Contesta en voz alta o en la libreta y luego mira la respuesta.</p>';
+      h += '<div id="tqRes"><div class="tq-btns"><button type="button" class="tq-btn pri" data-acc="ver">Ver respuesta</button></div></div>';
+    }
+    card.innerHTML = h;
+  }
+  function fin() {
+    const hechas = cola.filter(q => estado[q.id]);
+    const ok = cola.filter(q => estado[q.id] === 'ok').length;
+    const ko = cola.filter(q => estado[q.id] === 'ko');
+    let h = `<div class="tq-fin"><h3>${ok} de ${cola.length} acertadas</h3>`;
+    if (ko.length) {
+      h += '<p>Falladas en esta ronda:</p><table class="tq-tabla">' + ko.map(q => `<tr><td>${txt(q.q)}</td><td>${enlace(q)}</td></tr>`).join('') + '</table>';
+    } else if (hechas.length) h += '<p>Sin fallos en esta ronda.</p>';
+    h += '<div class="tq-btns"><button type="button" class="tq-btn pri" data-acc="otra">Otra ronda</button>';
+    if (ko.length) h += '<button type="button" class="tq-btn" data-acc="falladas">Repetir las falladas</button>';
+    h += '<button type="button" class="tq-btn" data-acc="reset">Reiniciar progreso</button></div></div>';
+    $('tqCard').innerHTML = h;
+  }
+  $('tq').addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.b) { bloque = t.dataset.b; empezar(); return; }
+    if (t.dataset.modo) {
+      modo = t.dataset.modo;
+      document.querySelectorAll('#tq [data-modo]').forEach(x => x.setAttribute('aria-pressed', x === t));
+      empezar(); return;
+    }
+    if (t.dataset.tipo) { soloTest = !soloTest; t.setAttribute('aria-pressed', soloTest); empezar(); return; }
+    const q = cola[pos];
+    if (t.dataset.op !== undefined) {
+      if (respondida) return;
+      respondida = true;
+      const elegida = +t.dataset.op, bien = elegida === q.a;
+      document.querySelectorAll('#tqCard .tq-op').forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add('ok'); else if (i === elegida) b.classList.add('ko'); });
+      marcar(q, bien);
+      $('tqRes').innerHTML = `<div class="tq-r ${bien ? 'ok' : 'ko'}"><strong>${bien ? 'Correcto.' : 'Era la ' + 'ABCDEF'[q.a] + '.'}</strong> ${txt(q.r)}${enlace(q)}</div>` + botonesSiguiente();
+      return;
+    }
+    const acc = t.dataset.acc;
+    if (acc === 'ver') {
+      $('tqRes').innerHTML = `<div class="tq-r">${txt(q.r)}${enlace(q)}</div><div class="tq-btns"><button type="button" class="tq-btn okb" data-acc="sabia">La sabía</button><button type="button" class="tq-btn kob" data-acc="nosabia">No la sabía</button></div>`;
+    } else if (acc === 'sabia' || acc === 'nosabia') {
+      marcar(q, acc === 'sabia'); pos++; mostrar();
+    } else if (acc === 'sig') { pos++; mostrar(); }
+    else if (acc === 'otra') empezar();
+    else if (acc === 'falladas') {
+      modo = 'falladas'; document.querySelectorAll('#tq [data-modo]').forEach(x => x.setAttribute('aria-pressed', x.dataset.modo === 'falladas')); empezar();
+    } else if (acc === 'reset') {
+      if (confirm('¿Borrar el progreso del test en este dispositivo?')) { estado = {}; guardar(); empezar(); }
+    }
+  });
+  empezar();
+})();
+</script>
+
+</article>
+<nav class="pasar"><a href="#adopta">← Adopta (examen)</a><a href="#chuletas">Chuletas →</a></nav>
 </section>
 <section class="tab" id="chuletas" data-tab="chuletas" hidden>
 <p class="kicker">Repaso</p><h1>Chuletas y teoría</h1>
@@ -2593,7 +3097,7 @@ Application.Current!.Resources.MergedDictionaries.<span class="t-fn">Add</span>(
 <h2><a href="#chuletas--errores">Errores típicos y su causa</a></h2>
 <div class="table"><table><thead><tr><th>Síntoma</th><th>Causa probable</th></tr></thead><tbody><tr><td data-label="Síntoma">El botón cambia el dato pero la pantalla no</td><td data-label="Causa probable">La clase no avisa: falta <code>[AddINotifyPropertyChangedInterface]</code> o <code>OnPropertyChanged</code></td></tr><tr><td data-label="Síntoma">Añado a la lista y no aparece</td><td data-label="Causa probable">Usas <code>List&lt;T&gt;</code> en vez de <code>ObservableCollection&lt;T&gt;</code></td></tr><tr><td data-label="Síntoma"><code>{Binding}</code> no muestra nada y no da error</td><td data-label="Causa probable">Falta <code>BindingContext = vm;</code>, o el nombre de la propiedad está mal escrito (mira la ventana «Salida» o «Errores de enlace XAML»), o es un campo y no una propiedad <code>{ get; set; }</code></td></tr><tr><td data-label="Síntoma">«StaticResource not found for key»</td><td data-label="Causa probable">El estilo no está en <code>Resources</code> ni en un diccionario de <code>MergedDictionaries</code>, o la clave está mal escrita</td></tr><tr><td data-label="Síntoma">La app se cierra al escribir en un <code>Entry</code></td><td data-label="Causa probable"><code>double.Parse</code> con texto vacío: usa <code>TryParse</code></td></tr><tr><td data-label="Síntoma">«PushAsync is not supported globally»</td><td data-label="Causa probable">La página no está dentro de una <code>NavigationPage</code> (o de un <code>Shell</code>)</td></tr><tr><td data-label="Síntoma">Todos los controles del <code>Grid</code> montados en la esquina</td><td data-label="Causa probable">Faltan <code>Grid.Row</code> y <code>Grid.Column</code></td></tr><tr><td data-label="Síntoma">La <code>CollectionView</code> no hace scroll</td><td data-label="Causa probable">Está dentro de un <code>StackLayout</code> o <code>ScrollView</code>: ponla en una fila <code>*</code> de un <code>Grid</code></td></tr><tr><td data-label="Síntoma">«x:Class … does not match»</td><td data-label="Causa probable">El <code>namespace</code> del <code>.cs</code> y el <code>x:Class</code> del XAML no coinciden</td></tr></tbody></table></div>
 </article>
-<nav class="pasar"><a href="#adopta">← Adopta (examen)</a><a href="#problemas">Problemas →</a></nav>
+<nav class="pasar"><a href="#test">← Test</a><a href="#problemas">Problemas →</a></nav>
 </section>
 <section class="tab" id="problemas" data-tab="problemas" hidden>
 <p class="kicker">Practicar</p><h1>Problemas para practicar sin mirar</h1>
@@ -2615,7 +3119,7 @@ Application.Current!.Resources.MergedDictionaries.<span class="t-fn">Add</span>(
 </main>
 <script>
 // Pestañas: #b2 abre el bloque 2; #b2--pipe-propio abre el bloque 2 y baja a esa receta
-const tabsIds = ["b1","b2","ev","b3","b4","cmd","b5","b6","adopta","chuletas","problemas"];
+const tabsIds = ["b1","b2","ev","b3","b4","cmd","b5","b6","adopta","test","chuletas","problemas"];
 function mostrar(destinoHash) {
   const hash = destinoHash ?? decodeURIComponent(location.hash.slice(1));
   let id = hash.split('--')[0];
