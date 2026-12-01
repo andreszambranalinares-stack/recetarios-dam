@@ -18,6 +18,7 @@ $recetarios = [ordered]@{
     'recetario-deint.html' = "$dam\Desarrollo de Interfaces\Recetario\recetario-deint.html"
     'recetario-python.html' = "$dam\Sistemas de Gestion Empresarial\Recetario\recetario-python.html"
     'esquema-mvvm-adopta.html' = "$dam\Desarrollo de Interfaces\Recetario\esquema-mvvm-adopta.html"
+    'recetario-ad.html'    = "$dam\Acceso a Datos\Recetario\recetario-ad.html"
 }
 
 $git = 'C:\Program Files\Git\cmd\git.exe'

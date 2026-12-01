@@ -1,6 +1,6 @@
 # Recetarios 2º DAM
 
-Apuntes por bloques (DEINT, PSP, PMDM) publicados con GitHub Pages.
+Apuntes por bloques (DEINT, PSP, PMDM, SGE, AD) publicados con GitHub Pages.
 
 Los originales viven en Google Drive (`G:\Mi unidad\2º DAM\...\Recetario\`).
 `sync.ps1` los copia aquí y hace commit y push si alguno ha cambiado.
