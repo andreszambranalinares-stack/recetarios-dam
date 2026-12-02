@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test noche ACDAT</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--txt:#1d1d1f;--mut:#6b6b70;--line:#e2e0da;--acc:#3b5bdb;--ok:#2b8a3e;--okbg:#e6f4ea;--ko:#c92a2a;--kobg:#fdecec;--code:#f1efe9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15161a;--card:#1e2026;--txt:#e9e9ec;--mut:#9a9ba3;--line:#2e3038;--acc:#8ea2ff;--ok:#69db7c;--okbg:#1b2e21;--ko:#ff8787;--kobg:#3a1d1d;--code:#262931}}
+:root[data-theme="dark"]{--bg:#15161a;--card:#1e2026;--txt:#e9e9ec;--mut:#9a9ba3;--line:#2e3038;--acc:#8ea2ff;--ok:#69db7c;--okbg:#1b2e21;--ko:#ff8787;--kobg:#3a1d1d;--code:#262931}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:left}
+.mode b{display:block}.mode span{color:var(--mut);font-size:13px}
+.mode:hover,.opt:hover:not(:disabled){border-color:var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;color:var(--mut)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-bottom:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.kind{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);font-weight:600}
+.q{font-weight:600;margin:6px 0 10px}
+pre{background:var(--code);border-radius:8px;padding:12px;overflow-x:auto;font:13.5px/1.45 ui-monospace,Consolas,monospace;margin:0 0 12px;white-space:pre}
+.opts{display:grid;gap:8px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ko{border-color:var(--ko);background:var(--kobg)}
+textarea{width:100%;min-height:110px;background:var(--code);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:13.5px/1.45 ui-monospace,Consolas,monospace}
+.exp{margin-top:12px;border-left:3px solid var(--acc);padding:6px 12px;font-size:15px}
+.exp .tema{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:600}
+:root[data-theme="dark"] .btn{color:#111}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#111}}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.good{background:var(--ok)}.btn.bad{background:var(--ko)}
+.hidden{display:none}
+.fail{border-top:1px solid var(--line);padding:10px 0}
+.fail:first-child{border-top:0}
+.big{font-size:40px;font-weight:700;margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Test de la noche · ACDAT</h1>
+  <p class="sub">Examen jueves 3/12 a las 11:45. El tema de cada pregunta no se ve hasta que contestas.</p>
+
+  <section id="menu" class="card">
+    <b>Elige cómo repasar</b>
+    <div class="modes">
+      <button class="mode" data-m="todo"><b>Todo mezclado</b><span>Test, buscar el error y preguntas para escribir</span></button>
+      <button class="mode" data-m="test"><b>Solo tipo test</b><span>Código + 4 opciones: ¿qué imprime?</span></button>
+      <button class="mode" data-m="error"><b>Buscar el error</b><span>¿En qué línea falla y por qué?</span></button>
+      <button class="mode" data-m="corta"><b>Escribir / imaginar</b><span>Lo escribes o lo piensas, luego ves la solución</span></button>
+      <button class="mode" data-m="fallos" id="mFallos"><b>Solo mis fallos</b><span id="nFallos">Lo que fallaste en este navegador</span></button>
+    </div>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="top"><span id="pos"></span><span id="score"></span><button class="btn sec" id="salir">Salir</button></div>
+    <div class="bar"><i id="barra"></i></div>
+    <div class="kind" id="kind"></div>
+    <div class="q" id="q"></div>
+    <pre id="code"></pre>
+    <div class="opts" id="opts"></div>
+    <div id="corta" class="hidden">
+      <textarea id="resp" placeholder="Escríbelo aquí (o piénsalo con los ojos cerrados) y luego mira la solución"></textarea>
+      <div class="row"><button class="btn" id="ver">Ver solución</button></div>
+    </div>
+    <div class="exp hidden" id="exp"></div>
+    <div class="row hidden" id="auto"><button class="btn good" id="si">Lo tenía</button><button class="btn bad" id="no">No lo tenía</button></div>
+    <div class="row hidden" id="sig"><button class="btn" id="next">Siguiente →</button></div>
+  </section>
+
+  <section id="fin" class="card hidden">
+    <div>Resultado</div>
+    <div class="big" id="final"></div>
+    <div id="lista"></div>
+    <div class="row"><button class="btn" id="repetir">Repetir solo los fallos</button><button class="btn sec" id="volver">Volver al menú</button></div>
+  </section>
+</main>
+
+<script>
+// tipo: test (o = opciones, c = índice correcto), error (igual, opciones = líneas), corta (s = solución)
+const Q = [
+// ---------- PILAS Y COLAS ----------
+{id:"p1",t:"test",tema:"Pilas",q:"¿Qué imprime?",code:
+`Stack<String> p = new Stack<>();
+p.push("A");
+p.push("B");
+p.push("C");
+p.pop();
+p.push("D");
+System.out.println(p.peek() + p.size());`,
+o:["D3","C3","D4","B3"],c:0,e:"pop() quita la C → [A, B]; push D → [A, B, D]. peek() mira la D sin quitarla y quedan 3."},
+{id:"p2",t:"test",tema:"Colas (FIFO)",q:"¿Qué imprime?",code:
+`Queue<String> c = new LinkedList<>();
+c.offer("Ana");
+c.offer("Luis");
+c.offer("Eva");
+c.poll();
+c.offer("Pablo");
+System.out.println(c.peek());`,
+o:["Luis","Ana","Pablo","Eva"],c:0,e:"FIFO: poll() saca Ana (la primera). Queda [Luis, Eva, Pablo]; peek() mira la primera: Luis."},
+{id:"p3",t:"test",tema:"PriorityQueue",q:"¿Qué imprime?",code:
+`Queue<Integer> q = new PriorityQueue<>();
+q.offer(4);
+q.offer(1);
+q.offer(3);
+System.out.print(q.poll());
+q.offer(2);
+System.out.print(q.poll());`,
+o:["12","13","43","41"],c:0,e:"Sale siempre el menor. Primer poll: 1. Quedan 3 y 4, entra el 2 → el menor ahora es 2."},
+{id:"p4",t:"test",tema:"Colas: poll vs remove",q:"Con la cola vacía, ¿qué pasa en cada línea?",code:
+`Queue<String> c = new LinkedList<>();
+String a = c.poll();     // línea 1
+String b = c.remove();   // línea 2`,
+o:["Línea 1 da null; línea 2 lanza NoSuchElementException","Las dos dan null","Las dos lanzan excepción","Línea 1 lanza excepción; línea 2 da null"],c:0,
+e:"offer/poll/peek devuelven null (o false) si no pueden. add/remove/element lanzan excepción."},
+{id:"p5",t:"test",tema:"Pilas",q:"¿Qué pasa?",code:
+`Stack<Integer> p = new Stack<>();
+p.push(1);
+p.pop();
+System.out.println(p.peek());`,
+o:["EmptyStackException","Imprime null","Imprime 1","No compila"],c:0,e:"Tras el pop la pila está vacía. peek() o pop() sobre una pila vacía lanzan EmptyStackException (compila bien)."},
+
+// ---------- MAPAS ----------
+{id:"m1",t:"test",tema:"LinkedHashMap",q:"¿Qué imprime?",code:
+`Map<String, Integer> m = new LinkedHashMap<>();
+m.put("zeta", 1);
+m.put("alfa", 2);
+m.put("zeta", 9);
+m.put("mango", 3);
+System.out.println(m);`,
+o:["{zeta=9, alfa=2, mango=3}","{alfa=2, mango=3, zeta=9}","{alfa=2, zeta=9, mango=3}","{zeta=1, alfa=2, zeta=9, mango=3}"],c:0,
+e:"LinkedHashMap = orden en que entraron. El segundo put de zeta solo cambia el valor; NO la mueve al final. (Tu fallo de hoy.)"},
+{id:"m2",t:"test",tema:"TreeMap",q:"¿Qué imprime?",code:
+`Map<String, Integer> m = new TreeMap<>();
+m.put("zeta", 1);
+m.put("alfa", 2);
+m.put("zeta", 9);
+m.put("mango", 3);
+System.out.println(m);`,
+o:["{alfa=2, mango=3, zeta=9}","{zeta=9, alfa=2, mango=3}","{zeta=9, mango=3, alfa=2}","{alfa=2, zeta=9, mango=3}"],c:0,e:"TreeMap ordena por CLAVE (A-Z), nunca por valor."},
+{id:"m3",t:"test",tema:"Mapas: get de clave que no existe",q:"¿Qué pasa?",code:
+`Map<String, Integer> m = new HashMap<>();
+m.put("Ana", 7);
+int n = m.get("Eva");
+System.out.println(n);`,
+o:["NullPointerException","Imprime 0","Imprime null","No compila"],c:0,
+e:"get(\"Eva\") devuelve null (Integer). Al meter null en un int → NullPointerException. Con getOrDefault(\"Eva\", 0) daría 0."},
+{id:"m4",t:"test",tema:"Mapas: métodos",q:"¿Qué imprime?",code:
+`Map<String, Integer> m = new HashMap<>();
+m.put("Ana", 7);
+m.putIfAbsent("Ana", 1);
+m.putIfAbsent("Eva", 5);
+System.out.println(m.get("Ana") + m.get("Eva"));`,
+o:["12","6","75","8"],c:0,e:"putIfAbsent no toca a Ana (ya existe: sigue 7) y mete Eva=5. Son Integer → 7 + 5 = 12 (suma, no concatena)."},
+
+// ---------- LISTAS ----------
+{id:"l1",t:"test",tema:"ArrayList: remove(int)",q:"¿Qué imprime?",code:
+`List<Integer> l = new ArrayList<>(List.of(10, 20, 30));
+l.remove(1);
+System.out.println(l);`,
+o:["[10, 30]","[20, 30]","[10, 20, 30]","IndexOutOfBoundsException"],c:0,e:"Con un int, remove borra la POSICIÓN 1 (el 20), no el número 1."},
+{id:"l2",t:"test",tema:"List.of",q:"¿Qué pasa?",code:
+`List<String> l = List.of("Ana", "Luis");
+l.add("Eva");
+System.out.println(l);`,
+o:["UnsupportedOperationException","Imprime [Ana, Luis, Eva]","No compila","Imprime [Ana, Luis]"],c:0,
+e:"Compila (List tiene add), pero List.of es fija: al ejecutar lanza UnsupportedOperationException. Copia cambiable: new ArrayList<>(l)."},
+{id:"l3",t:"test",tema:"ArrayList: add(pos) y set",q:"¿Qué imprime?",code:
+`List<String> l = new ArrayList<>();
+l.add("Ana");
+l.add("Luis");
+l.add(0, "Eva");
+l.set(1, "Pablo");
+System.out.println(l);`,
+o:["[Eva, Pablo, Luis]","[Pablo, Ana, Luis]","[Eva, Ana, Pablo, Luis]","[Eva, Pablo, Ana, Luis]"],c:0,e:"add(0, Eva) → [Eva, Ana, Luis]. set(1, Pablo) SUSTITUYE la posición 1 (Ana) → [Eva, Pablo, Luis]."},
+{id:"l4",t:"test",tema:"LinkedList",q:"¿Qué imprime?",code:
+`LinkedList<String> ll = new LinkedList<>();
+ll.add("B");
+ll.addFirst("A");
+ll.addLast("C");
+ll.removeFirst();
+System.out.println(ll.getFirst() + ll.getLast());`,
+o:["BC","AC","AB","CB"],c:0,e:"[A, B, C] → removeFirst quita A → [B, C]. Primero B, último C."},
+
+// ---------- COMPARATOR / COMPARABLE ----------
+{id:"c1",t:"test",tema:"Comparator: reversed() en medio",q:"Alumnos: Luis 7, Ana 9, Eva 7, Bea 5. ¿En qué orden quedan?",code:
+`alumnos.sort(Comparator.comparing(Alumno::getNota)
+                       .reversed()
+                       .thenComparing(Alumno::getNombre));`,
+o:["Ana, Eva, Luis, Bea","Ana, Luis, Eva, Bea","Bea, Eva, Luis, Ana","Bea, Luis, Eva, Ana"],c:0,
+e:"reversed() invierte lo de su izquierda (solo la nota): nota de mayor a menor. El empate de los 7 va A-Z: Eva antes que Luis."},
+{id:"c2",t:"test",tema:"Comparator: reversed() al final",q:"Alumnos: Luis 7, Ana 9, Eva 7, Bea 5. ¿En qué orden quedan?",code:
+`alumnos.sort(Comparator.comparing(Alumno::getNota)
+                       .thenComparing(Alumno::getNombre)
+                       .reversed());`,
+o:["Ana, Luis, Eva, Bea","Ana, Eva, Luis, Bea","Bea, Eva, Luis, Ana","Luis, Eva, Ana, Bea"],c:0,
+e:"Al final invierte TODO: nota de mayor a menor Y el desempate Z-A → Luis antes que Eva."},
+{id:"c3",t:"test",tema:"Comparable: signo",q:"¿Cómo quedan ordenados los alumnos con Collections.sort?",code:
+`public int compareTo(Alumno otro) {
+    return Integer.compare(otro.nota, this.nota);
+}`,
+o:["Por nota de mayor a menor","Por nota de menor a mayor","Por nombre A-Z","No compila: falta el desempate"],c:0,
+e:"Al poner OTRO primero se da la vuelta: mayor a menor. Con this primero sería de menor a mayor."},
+{id:"c4",t:"test",tema:"Comparator / TreeSet",q:"Ana 7, Luis 9, Eva 7. ¿Qué imprime?",code:
+`Set<Alumno> s = new TreeSet<>(Comparator.comparing(Alumno::getNota));
+s.add(ana);
+s.add(luis);
+s.add(eva);
+System.out.println(s.size());`,
+o:["2","3","1","ClassCastException"],c:0,e:"En TreeSet/TreeMap, si el comparador da 0 cuentan como el MISMO: Eva (7) no entra porque empata con Ana. Arreglo: .thenComparing(Alumno::getNombre)."},
+{id:"c5",t:"test",tema:"Orden de String",q:"¿Qué imprime?",code:
+`List<String> l = new ArrayList<>(List.of("ana", "Zoe", "Luis"));
+Collections.sort(l);
+System.out.println(l);`,
+o:["[Luis, Zoe, ana]","[ana, Luis, Zoe]","[Zoe, Luis, ana]","[ana, Zoe, Luis]"],c:0,e:"Las mayúsculas van antes que las minúsculas (L y Z < a)."},
+
+// ---------- STREAMS ----------
+{id:"s1",t:"test",tema:"Streams: filter → map → sorted",q:"Ana 8, Luis 4, Eva 6, Pablo 9. ¿Qué imprime?",code:
+`System.out.println(alumnos.stream()
+        .filter(a -> a.getNota() >= 5)
+        .map(Alumno::getNombre)
+        .sorted()
+        .toList());`,
+o:["[Ana, Eva, Pablo]","[Pablo, Ana, Eva]","[Eva, Ana, Pablo]","[Ana, Eva, Luis, Pablo]"],c:0,e:"filter quita a Luis; map coge los nombres; sorted() → orden natural A-Z."},
+{id:"s2",t:"test",tema:"Streams: skip / limit",q:"Ana 8, Luis 4, Eva 6, Pablo 9. ¿Qué imprime?",code:
+`System.out.println(alumnos.stream()
+        .skip(1)
+        .limit(2)
+        .map(Alumno::getNombre)
+        .toList());`,
+o:["[Luis, Eva]","[Ana, Luis]","[Eva, Pablo]","[Luis, Eva, Pablo]"],c:0,e:"skip(1) se salta a Ana; limit(2) coge los 2 siguientes: Luis y Eva."},
+{id:"s3",t:"test",tema:"Streams: sorted con reversed",q:"Ana 8, Luis 4, Eva 6, Pablo 9. ¿Qué imprime?",code:
+`System.out.println(alumnos.stream()
+        .filter(a -> a.getNota() >= 5)
+        .sorted(Comparator.comparing(Alumno::getNota).reversed())
+        .map(Alumno::getNombre)
+        .findFirst()
+        .orElse("Nadie"));`,
+o:["Pablo","Optional[Pablo]","Ana","Nadie"],c:0,e:"El primero tras ordenar de mayor a menor es Pablo. orElse saca el valor de la caja: imprime Pablo, no Optional[...]."},
+{id:"s4",t:"test",tema:"Streams: sum / count",q:"Ana 8, Luis 4, Eva 6, Pablo 9. ¿Qué imprime?",code:
+`int suma = alumnos.stream().mapToInt(Alumno::getNota).sum();
+long n = alumnos.stream().filter(a -> a.getNota() < 7).count();
+System.out.println(suma + " " + n);`,
+o:["27 2","27 3","4 2","27.0 2"],c:0,e:"8+4+6+9 = 27. Menores de 7: Luis y Eva → 2."},
+{id:"s5",t:"test",tema:"Streams: anyMatch / allMatch",q:"Ana 8, Luis 4, Eva 6, Pablo 9. ¿Qué imprime?",code:
+`boolean a = alumnos.stream().anyMatch(x -> x.getNota() < 5);
+boolean b = alumnos.stream().allMatch(x -> x.getNota() >= 5);
+System.out.println(a + " " + b);`,
+o:["true false","false true","true true","false false"],c:0,e:"¿Alguno < 5? Sí, Luis → true. ¿Todos ≥ 5? No, Luis → false."},
+
+// ---------- RECURSIVIDAD ----------
+{id:"r1",t:"test",tema:"Recursividad: antes y después",q:"¿Qué imprime f(3)?",code:
+`static void f(int n) {
+    if (n == 0) return;
+    System.out.print(n);
+    f(n - 1);
+    System.out.print(n);
+}`,
+o:["321123","123321","321","123123"],c:0,e:"El print de antes sale al bajar (3 2 1); el de después, al volver (1 2 3)."},
+{id:"r2",t:"test",tema:"Recursividad: traza",q:"¿Qué devuelve g(6)?",code:
+`static int g(int n) {
+    if (n <= 1) return 1;
+    return n + g(n - 2);
+}`,
+o:["13","12","7","StackOverflowError"],c:0,e:"g(6) = 6 + g(4) = 6 + 4 + g(2) = 6 + 4 + 2 + g(0). g(0) es caso base → 1. Total 13."},
+{id:"r3",t:"test",tema:"Recursividad con String",q:"¿Qué devuelve r(\"java\")?",code:
+`static String r(String s) {
+    if (s.length() <= 1) return s;
+    return s.charAt(s.length() - 1) + r(s.substring(0, s.length() - 1));
+}`,
+o:["avaj","java","ajav","aaaa"],c:0,e:"Coge la última letra y la pone delante del resto invertido: a + v + a + j."},
+{id:"r4",t:"test",tema:"Recursividad: factorial",q:"¿Qué imprime?",code:
+`static int fact(int n) {
+    if (n == 0) return 1;
+    return n * fact(n - 1);
+}
+System.out.println(fact(4) + fact(0));`,
+o:["25","24","4","StackOverflowError"],c:0,e:"fact(4) = 24 y fact(0) = 1 (caso base, no 0). 24 + 1 = 25."},
+
+// ---------- RECORDS ----------
+{id:"rc1",t:"test",tema:"Records: toString",q:"¿Qué imprime?",code:
+`public record Punto(int x, int y) {}
+
+Punto p = new Punto(1, 2);
+System.out.println(p);`,
+o:["Punto[x=1, y=2]","Punto@1b6d3586","(1, 2)","Punto{x=1, y=2}"],c:0,e:"El record genera toString solo, con corchetes: Nombre[campo=valor, ...]."},
+{id:"rc2",t:"test",tema:"Records: equals vs ==",q:"¿Qué imprime?",code:
+`Punto p = new Punto(1, 2);
+System.out.println(p.equals(new Punto(1, 2)) + " " + (p == new Punto(1, 2)));`,
+o:["true false","true true","false false","false true"],c:0,e:"equals del record compara los DATOS → true. == compara si es el mismo objeto → false."},
+{id:"rc3",t:"test",tema:"Records: accesores",q:"¿Qué pasa?",code:
+`public record Alumno(String nombre, int nota) {}
+
+Alumno a = new Alumno("Ana", 7);
+System.out.println(a.getNombre());`,
+o:["No compila","Imprime Ana","Imprime null","Lanza una excepción"],c:0,e:"En un record el accesor es nombre(), sin get. getNombre() no existe → no compila."},
+
+// ---------- GENÉRICOS ----------
+{id:"g1",t:"test",tema:"Genéricos: extends Comparable",q:"¿Qué imprime?",code:
+`public static <T> T mayor(T a, T b) {
+    return a.compareTo(b) >= 0 ? a : b;
+}
+System.out.println(mayor(3, 7));`,
+o:["No compila","7","3","ClassCastException"],c:0,e:"Sin <T extends Comparable<T>>, para el compilador T es solo Object y Object no tiene compareTo. (Tu fallo de hoy.)"},
+{id:"g2",t:"test",tema:"Genéricos: compareTo con String",q:"¿Qué imprime?",code:
+`public static <T extends Comparable<T>> T mayor(T a, T b) {
+    return a.compareTo(b) >= 0 ? a : b;
+}
+System.out.println(mayor("ana", "Luis"));`,
+o:["ana","Luis","No compila","0"],c:0,e:"Compila (String es Comparable). Pero minúsculas > mayúsculas: \"ana\" es mayor que \"Luis\"."},
+{id:"g3",t:"test",tema:"Genéricos: comprobación de tipo",q:"¿Qué pasa?",code:
+`Caja<String> c = new Caja<>();
+c.guardar("hola");
+c.guardar(5);`,
+o:["No compila la línea 3","Lanza ClassCastException","Guarda 5 sustituyendo a \"hola\"","Guarda \"5\" como texto"],c:0,e:"Es justo para lo que sirven los genéricos: el compilador vigila que en Caja<String> solo entren String."},
+{id:"g4",t:"test",tema:"Genéricos: sin cast",q:"Caja<T> tiene guardar(T) y T sacar(). ¿Qué imprime?",code:
+`Caja<Integer> c = new Caja<>();
+c.guardar(5);
+int x = c.sacar() + 1;
+System.out.println(x);`,
+o:["6","51","No compila: falta (Integer)","ClassCastException"],c:0,e:"sacar() devuelve Integer directamente (sin cast) y se suma como número: 6."},
+{id:"g5",t:"test",tema:"Genéricos: List sin tipo",q:"¿Qué pasa?",code:
+`List l = new ArrayList();
+l.add("Ana");
+String s = l.get(0);`,
+o:["No compila la línea 3","Funciona: s vale \"Ana\"","ClassCastException","s vale null"],c:0,e:"Sin <String>, get devuelve Object y hace falta cast: (String) l.get(0). Por eso se usan genéricos."},
+{id:"g6",t:"test",tema:"Genéricos: método genérico",q:"¿Cuál de estas cabeceras compila?",code:
+`// queremos: devolver el primer elemento de una lista de cualquier tipo`,
+o:["public static <T> T primero(List<T> l)","public static T primero(List<T> l)","public static T <T> primero(List<T> l)","public <T> static T primero(List<T> l)"],c:0,e:"El <T> va antes del tipo que devuelve (y después de los modificadores public static)."},
+{id:"g7",t:"test",tema:"Genéricos: tipos primitivos",q:"¿Cuál NO compila?",code:
+`// cuatro declaraciones`,
+o:["List<int> l = new ArrayList<>();","List<Integer> l = new ArrayList<>();","Map<String, List<Integer>> m = new HashMap<>();","Caja<Double> c = new Caja<>();"],c:0,e:"Los genéricos solo admiten clases: Integer, Double… nunca int."},
+
+// ---------- VAADIN ----------
+{id:"v1",t:"test",tema:"Vaadin: crear proyecto",q:"¿Cuáles son las dos formas vistas en clase de sacar la plantilla del proyecto?",code:
+`// pregunta de teoría`,
+o:["start.vaadin.com y Spring Initializr con la dependencia Vaadin","start.vaadin.com y Maven Central","Spring Initializr y npm create vaadin","IntelliJ > New Project vacío y start.vaadin.com"],c:0,e:"1) start.vaadin.com → Download → abrir el zip. 2) start.spring.io → añadir Vaadin → Generate. Se ejecuta Application y se abre localhost:8080."},
+{id:"v2",t:"test",tema:"Vaadin: TextArea",q:"¿Qué devuelve area.getValue() al final?",code:
+`TextArea area = new TextArea("Nombres");
+area.setValue("Ana");
+area.setValue("Luis");
+area.setValue(area.getValue() + "\\nEva");`,
+o:["\"Luis\\nEva\"","\"Ana\\nLuis\\nEva\"","\"Eva\"","\"AnaLuis\\nEva\""],c:0,e:"setValue SUSTITUYE el texto (Luis borra a Ana). Para añadir: getValue() + lo nuevo."},
+{id:"v3",t:"test",tema:"Vaadin: add",q:"Arrancas y el TextArea no sale en la página, pero el botón sí. ¿Por qué?",code:
+`@Route("")
+public class MiVista extends VerticalLayout {
+    private TextArea area = new TextArea("Notas");
+    private Button boton = new Button("Añadir");
+
+    public MiVista() {
+        boton.addClickListener(e -> area.setValue("hola"));
+        add(boton);
+    }
+}`,
+o:["Falta add(area): lo que no se añade no se ve","Falta @Route en el TextArea","El TextArea solo aparece al pulsar el botón","VerticalLayout no admite TextArea"],c:0,e:"Un componente creado pero no añadido al layout no aparece: add(boton, area)."},
+{id:"v4",t:"test",tema:"Vaadin: Grid",q:"Salen las columnas Nombre y Nota repetidas. ¿Qué falta?",code:
+`Grid<Alumno> grid = new Grid<>(Alumno.class);
+grid.addColumn(Alumno::getNombre).setHeader("Nombre");
+grid.addColumn(Alumno::getNota).setHeader("Nota");
+grid.setItems(alumnos);`,
+o:["El false en new Grid<>(Alumno.class, false)","Llamar a grid.refresh()","Quitar setItems","Poner setHeader antes de addColumn"],c:0,e:"Sin false el Grid crea columnas automáticas de cada getter, y luego tú añades otras iguales."},
+{id:"v5",t:"test",tema:"Vaadin: listeners",q:"¿Qué cuatro formas de poner un listener a un botón se vieron?",code:
+`// pregunta de teoría`,
+o:["Lambda, referencia a método, la vista implementa la interfaz, clase externa/anónima","Lambda, @OnClick, setOnAction, clase anónima","onClick en HTML, lambda, Binder, ICommand","Lambda, referencia a método, @Route, DataProvider"],c:0,e:"addClickListener(e -> ...) · addClickListener(this::metodo) · implements ComponentEventListener<ClickEvent<Button>> · new ListenerSaludo(...)."},
+
+// ---------- BUSCAR EL ERROR ----------
+{id:"e1",t:"error",tema:"Records",q:"¿Qué línea no compila?",code:
+`1  public record Alumno(String nombre, int nota) {}
+2  Alumno a = new Alumno("Ana", 7);
+3  System.out.println(a.nombre() + a.nota());
+4  a.setNota(9);`,
+o:["Línea 4","Línea 1","Línea 3","Ninguna: compila"],c:0,e:"Los records no tienen setters. Para \"cambiar\": a = new Alumno(a.nombre(), 9);"},
+{id:"e2",t:"error",tema:"Streams",q:"¿Qué línea no compila?",code:
+`1  Optional<Alumno> m = l.stream().max(Comparator.comparing(Alumno::getNota));
+2  long n = l.stream().filter(a -> a.getNota() >= 5).count();
+3  List<String> nombres = l.stream()
+4          .map(Alumno::getNombre)
+5          .filter(a -> a.getNota() > 5)
+6          .toList();`,
+o:["Línea 5","Línea 1","Línea 2","Línea 6"],c:0,e:"Después de map(getNombre) ya son String: un String no tiene getNota(). El filter tiene que ir ANTES del map."},
+{id:"e3",t:"error",tema:"Genéricos",q:"¿Qué línea no compila?",code:
+`1  public class Util {
+2      public static T primero(List<T> l) {
+3          return l.get(0);
+4      }
+5  }`,
+o:["Línea 2: falta <T> antes de T","Línea 3: falta un cast","Línea 1: la clase tiene que ser Util<T>","Ninguna"],c:0,e:"En un método genérico se declara el hueco: public static <T> T primero(List<T> l)."},
+{id:"e4",t:"error",tema:"Streams",q:"¿Qué línea no compila?",code:
+`1  int n = alumnos.stream().filter(a -> a.getNota() >= 5).count();
+2  Optional<Alumno> m = alumnos.stream().findFirst();
+3  List<String> l = alumnos.stream().map(Alumno::getNombre).toList();`,
+o:["Línea 1","Línea 2","Línea 3","Ninguna"],c:0,e:"count() devuelve long, y long no cabe en int sin cast. Usa long n = ..."},
+{id:"e5",t:"error",tema:"Comparable",q:"La clase Alumno NO implementa Comparable. ¿Qué línea no compila?",code:
+`1  List<Alumno> l = new ArrayList<>();
+2  l.add(new Alumno("Ana", 7));
+3  l.sort(Comparator.comparing(Alumno::getNota));
+4  Collections.sort(l);`,
+o:["Línea 4","Línea 3","Línea 2","Ninguna"],c:0,e:"Collections.sort(l) sin comparador necesita el orden natural (Comparable). La línea 3 sí vale: lleva Comparator."},
+{id:"e6",t:"error",tema:"Recursividad",q:"Compila, pero revienta al ejecutar. ¿Dónde está el fallo?",code:
+`1  static int suma(int n) {
+2      if (n == 0) return 0;
+3      return n + suma(n);
+4  }`,
+o:["Línea 3: se llama con el mismo n → StackOverflowError","Línea 2: el caso base debe devolver 1","Línea 1: falta static","Línea 3: falta un cast"],c:0,e:"Nunca se acerca al caso base: debe ser suma(n - 1)."},
+{id:"e7",t:"error",tema:"Listas: borrar recorriendo",q:"¿Qué pasa al ejecutar?",code:
+`1  List<String> l = new ArrayList<>(List.of("Ana", "Luis", "Eva"));
+2  for (String n : l) {
+3      if (n.equals("Ana")) l.remove(n);
+4  }`,
+o:["ConcurrentModificationException","Borra a Ana sin problema","No compila","UnsupportedOperationException"],c:0,e:"No se borra de la lista dentro de un for-each. Se usa Iterator: it.remove()."},
+{id:"e8",t:"error",tema:"Mapas",q:"¿Qué línea no compila?",code:
+`1  Map<String, int> notas = new HashMap<>();
+2  notas.put("Ana", 7);
+3  System.out.println(notas.get("Ana"));`,
+o:["Línea 1","Línea 2","Línea 3","Ninguna"],c:0,e:"Los genéricos no aceptan primitivos: Map<String, Integer>."},
+{id:"e9",t:"error",tema:"Vaadin: referencia a método",q:"¿Qué línea no compila?",code:
+`1  saludar.addClickListener(this::saludar);
+2  ...
+3  private void saludar() {
+4      saludo.setText("Hola");
+5  }`,
+o:["La 1: el método tiene que recibir ClickEvent<Button> e","La 3: tiene que ser public","La 4: setText no existe en Span","Ninguna"],c:0,e:"Con this::saludar el método debe encajar con el listener: private void saludar(ClickEvent<Button> e)."},
+{id:"e10",t:"error",tema:"Colas",q:"¿Qué línea no compila?",code:
+`1  Queue<String> cola = new LinkedList<>();
+2  cola.offer("Ana");
+3  cola.put("Luis");
+4  System.out.println(cola.peek());`,
+o:["Línea 3","Línea 1","Línea 2","Línea 4"],c:0,e:"put es solo de mapas. En la cola: offer (o add); en la pila: push."},
+
+// ---------- ESCRIBIR / IMAGINAR ----------
+{id:"k1",t:"corta",tema:"Comparable",q:"Escribe el compareTo de Alumno (nombre, nota): nota de MAYOR a menor y, si empatan, nombre A-Z.",
+s:`public int compareTo(Alumno otro) {
+    int c = Integer.compare(otro.nota, this.nota);   // otro primero → mayor a menor
+    if (c != 0) return c;
+    return this.nombre.compareTo(otro.nombre);       // empate → A-Z
+}`},
+{id:"k2",t:"corta",tema:"Comparator",q:"Lo mismo que antes pero con Comparator.comparing en una sola línea.",
+s:`alumnos.sort(Comparator.comparing(Alumno::getNota)
+                       .reversed()
+                       .thenComparing(Alumno::getNombre));
+// reversed() en medio: solo invierte la nota, el nombre sigue A-Z`},
+{id:"k3",t:"corta",tema:"Genéricos",q:"Escribe un método genérico mayor(a, b) que devuelva el mayor de dos cosas comparables (números, textos…).",
+s:`public static <T extends Comparable<T>> T mayor(T a, T b) {
+    return a.compareTo(b) >= 0 ? a : b;
+}
+// sin "extends Comparable<T>" no compila el compareTo`},
+{id:"k4",t:"corta",tema:"Genéricos",q:"Escribe la clase genérica Caja<T> con guardar y sacar, y úsala con String.",
+s:`public class Caja<T> {
+    private T contenido;
+    public void guardar(T t) { contenido = t; }
+    public T sacar()         { return contenido; }
+}
+Caja<String> c = new Caja<>();
+c.guardar("hola");
+String s = c.sacar();     // sin cast`},
+{id:"k5",t:"corta",tema:"Genéricos",q:"¿Para qué sirven los genéricos? Explícalo en 2 frases, como si se lo contaras a un compañero.",
+s:`<T> es un hueco para un TIPO que se rellena al usarlo (Caja<String>, Caja<Alumno>).
+Así una misma clase vale para cualquier tipo, el compilador vigila que no metas lo que no toca
+y no hacen falta casts al sacar.`},
+{id:"k6",t:"corta",tema:"Recursividad",q:"Imagina la traza de factorial(4): escribe cómo bajan las llamadas y cómo suben los resultados.",
+s:`fact(4) = 4 * fact(3)
+            fact(3) = 3 * fact(2)
+                        fact(2) = 2 * fact(1)
+                                    fact(1) = 1 * fact(0)
+                                                fact(0) = 1   ← caso base
+                                    = 1
+                        = 2
+            = 6
+= 24`},
+{id:"k7",t:"corta",tema:"Streams",q:"Con un stream: los NOMBRES de los alumnos aprobados (nota ≥ 5) ordenados de mayor a menor nota, en una lista.",
+s:`List<String> r = alumnos.stream()
+        .filter(a -> a.getNota() >= 5)
+        .sorted(Comparator.comparing(Alumno::getNota).reversed())
+        .map(Alumno::getNombre)       // el map al final: antes de ordenar aún necesitas la nota
+        .toList();`},
+{id:"k8",t:"corta",tema:"Streams / Optional",q:"Saca el alumno con mejor nota e imprime su nombre, o \"Nadie\" si la lista está vacía.",
+s:`String nombre = alumnos.stream()
+        .max(Comparator.comparing(Alumno::getNota))   // Optional<Alumno>
+        .map(Alumno::getNombre)
+        .orElse("Nadie");
+System.out.println(nombre);`},
+{id:"k9",t:"corta",tema:"Records",q:"Escribe el record Alumno(nombre, nota) con un constructor compacto que no deje notas negativas. ¿Cómo le \"cambias\" la nota a uno ya creado?",
+s:`public record Alumno(String nombre, int nota) {
+    public Alumno {
+        if (nota < 0) throw new IllegalArgumentException("Nota negativa");
+    }
+}
+a = new Alumno(a.nombre(), 9);   // no hay setters: se crea otro`},
+{id:"k10",t:"corta",tema:"Estructuras: orden",q:"Dilo de memoria: ¿en qué orden salen ArrayList, HashMap, LinkedHashMap, TreeMap, Queue, PriorityQueue y Stack?",
+s:`ArrayList / LinkedList → orden en que entran
+HashMap / HashSet      → ninguno
+LinkedHashMap          → orden en que entran (repetir put no mueve)
+TreeMap / TreeSet      → ordenado por clave (A-Z, 1-9)
+Queue                  → FIFO
+PriorityQueue          → sale el menor (solo con poll)
+Stack                  → LIFO`},
+{id:"k11",t:"corta",tema:"Mapas",q:"Escribe un Map de DNI → lista de trabajos, y añade dos trabajos al DNI \"123A\" sin comprobar a mano si la lista existe.",
+s:`Map<String, List<String>> historial = new HashMap<>();
+historial.computeIfAbsent("123A", k -> new ArrayList<>()).add("trabajo1");
+historial.computeIfAbsent("123A", k -> new ArrayList<>()).add("trabajo2");
+// la 1ª vez crea la lista; la 2ª la reutiliza → {123A=[trabajo1, trabajo2]}`},
+{id:"k12",t:"corta",tema:"Mapas",q:"Recorre un Map<String,Integer> notas con un Iterator sobre las claves e imprime \"clave valor\".",
+s:`Iterator<String> it = notas.keySet().iterator();
+while (it.hasNext()) {
+    String clave = it.next();
+    System.out.println(clave + " " + notas.get(clave));
+}`},
+{id:"k13",t:"corta",tema:"Colas y pilas",q:"Explica la diferencia offer/add, poll/remove y peek/element. ¿Y qué método de la pila mira sin sacar?",
+s:`offer/poll/peek → si no pueden, devuelven null/false
+add/remove/element → si no pueden, lanzan excepción
+Pila: push mete, pop saca, peek mira la cima sin sacarla (vacía → EmptyStackException)`},
+{id:"k14",t:"corta",tema:"Vaadin",q:"Escribe una vista en la raíz con un TextField, un botón y un TextArea: al pulsar, añade una línea al TextArea con lo escrito.",
+s:`@Route("")
+public class NotasView extends VerticalLayout {
+    private TextField texto = new TextField("Texto");
+    private Button anadir = new Button("Añadir");
+    private TextArea area = new TextArea("Notas");
+
+    public NotasView() {
+        anadir.addClickListener(e -> area.setValue(area.getValue() + texto.getValue() + "\\n"));
+        add(texto, anadir, area);
+    }
+}`},
+{id:"k15",t:"corta",tema:"Vaadin",q:"Escribe un Grid de Alumno con columnas Nombre y Nota y cárgale la lista alumnos.",
+s:`Grid<Alumno> grid = new Grid<>(Alumno.class, false);
+grid.addColumn(Alumno::getNombre).setHeader("Nombre");
+grid.addColumn(Alumno::getNota).setHeader("Nota");
+grid.setItems(alumnos);
+add(grid);`},
+{id:"k16",t:"corta",tema:"Vaadin",q:"Cuéntate los pasos para crear y arrancar un proyecto Vaadin (las dos formas).",
+s:`1) start.vaadin.com → Download → abrir el zip en IntelliJ
+2) start.spring.io → dependencia Vaadin → Generate → abrir en IntelliJ
+Ejecutar la clase Application (la del main) → http://localhost:8080
+Cada pantalla: clase con @Route que extiende un layout, y add(...) de los componentes`},
+{id:"k17",t:"corta",tema:"¿Excepción o no compila?",q:"Di si es EXCEPCIÓN o NO COMPILA: List.of(1).add(2) · record.setNota(9) · pilaVacia.pop() · List<int> · int n = stream.count() · mapa.get(\"x\") en un int",
+s:`List.of(1).add(2)        → excepción (UnsupportedOperationException)
+record.setNota(9)        → no compila
+pilaVacia.pop()          → excepción (EmptyStackException)
+List<int>                → no compila
+int n = stream.count()   → no compila (long)
+int x = mapa.get("x")    → excepción (NullPointerException)`},
+];
+
+const KEY="acdat-test-fallos";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}};
+const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+let fallos=new Set(load());
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let lista=[],i=0,bien=0,fallosRonda=[];
+
+function pintaMenu(){
+  $("nFallos").textContent=fallos.size?`${fallos.size} pregunta(s) pendientes`:"Aún no has fallado ninguna";
+  $("mFallos").disabled=!fallos.size; $("mFallos").style.opacity=fallos.size?1:.5;
+}
+function empezar(qs){
+  lista=shuffle(qs).map(q=>q.o?{...q,ord:shuffle(q.o.map((_,k)=>k))}:q);
+  i=0;bien=0;fallosRonda=[];
+  $("menu").classList.add("hidden");$("fin").classList.add("hidden");$("quiz").classList.remove("hidden");
+  muestra();
+}
+const nombreTipo={test:"Tipo test",error:"Buscar el error",corta:"Escribir / imaginar"};
+function muestra(){
+  const q=lista[i];
+  $("pos").textContent=`${i+1} / ${lista.length}`;
+  $("score").textContent=`✔ ${bien}`;
+  $("barra").style.width=`${i/lista.length*100}%`;
+  $("kind").textContent=nombreTipo[q.t];
+  $("q").textContent=q.q;
+  $("code").textContent=q.code||"";$("code").classList.toggle("hidden",!q.code);
+  $("exp").classList.add("hidden");$("sig").classList.add("hidden");$("auto").classList.add("hidden");
+  const op=$("opts");op.innerHTML="";
+  if(q.t==="corta"){
+    $("corta").classList.remove("hidden");$("resp").value="";$("ver").classList.remove("hidden");
+  }else{
+    $("corta").classList.add("hidden");
+    q.ord.forEach(k=>{const b=document.createElement("button");b.className="opt";b.textContent=q.o[k];b.onclick=()=>responde(k,b);op.appendChild(b)});
+  }
+  window.scrollTo(0,0);
+}
+function explica(q,html){
+  const e=$("exp");e.innerHTML="";
+  const t=document.createElement("div");t.className="tema";t.textContent="Tema: "+q.tema;e.appendChild(t);
+  if(q.t==="corta"){const p=document.createElement("pre");p.textContent=q.s;p.style.marginTop="8px";e.appendChild(p)}
+  else{const d=document.createElement("div");d.textContent=q.e;e.appendChild(d)}
+  e.classList.remove("hidden");
+}
+function marca(q,ok){
+  if(ok){bien++;fallos.delete(q.id)}else{fallos.add(q.id);fallosRonda.push(q)}
+  save([...fallos]);$("score").textContent=`✔ ${bien}`;
+}
+function responde(k,b){
+  const q=lista[i];
+  [...$("opts").children].forEach((x,n)=>{x.disabled=true;if(q.ord[n]===q.c)x.classList.add("ok")});
+  const ok=k===q.c;if(!ok)b.classList.add("ko");
+  marca(q,ok);explica(q);$("sig").classList.remove("hidden");
+}
+$("ver").onclick=()=>{$("ver").classList.add("hidden");explica(lista[i]);$("auto").classList.remove("hidden")};
+$("si").onclick=()=>{marca(lista[i],true);siguiente()};
+$("no").onclick=()=>{marca(lista[i],false);siguiente()};
+$("next").onclick=siguiente;
+function siguiente(){i++; if(i<lista.length) muestra(); else fin();}
+function fin(){
+  $("quiz").classList.add("hidden");$("fin").classList.remove("hidden");
+  $("final").textContent=`${bien} / ${lista.length}`;
+  const l=$("lista");l.innerHTML="";
+  if(!fallosRonda.length){l.textContent="Sin fallos. A dormir 😴";$("repetir").classList.add("hidden");return}
+  $("repetir").classList.remove("hidden");
+  const h=document.createElement("b");h.textContent="Para leer antes de apagar la luz:";l.appendChild(h);
+  fallosRonda.forEach(q=>{const d=document.createElement("div");d.className="fail";
+    const t=document.createElement("div");t.innerHTML="<b></b>";t.firstChild.textContent=q.tema+" — "+q.q;d.appendChild(t);
+    const r=document.createElement("div");r.style.color="var(--mut)";r.textContent=q.t==="corta"?"(mira la solución en la ronda de fallos)":"✔ "+q.o[q.c]+" · "+q.e;d.appendChild(r);
+    l.appendChild(d)});
+}
+$("repetir").onclick=()=>empezar(fallosRonda);
+$("volver").onclick=$("salir").onclick=()=>{$("quiz").classList.add("hidden");$("fin").classList.add("hidden");$("menu").classList.remove("hidden");pintaMenu()};
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
+  const m=b.dataset.m;
+  empezar(m==="todo"?Q:m==="fallos"?Q.filter(q=>fallos.has(q.id)):Q.filter(q=>q.t===m));
+});
+pintaMenu();
+</script>
+</body>
+</html>
